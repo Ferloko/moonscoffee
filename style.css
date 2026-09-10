@@ -39,10 +39,11 @@
   --green:       #4F4D46;
   --greenHover:  #3a3833;
   --houseGreen:  #4F4D46;
+  --fallGreen:   #006242;
   --black:       #1a1917;
   --text:        #4F4D46;
   --textMuted:   #787569;
-  --border:      #C9C5B1;
+  --border:      #202020;
 
   --contentMax: 1440px;
   --contentPad: 40px;
@@ -52,7 +53,7 @@
 
 body {
   font-family: 'SoDoSans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  background: #fff;
+  background: #ffffff;
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -68,7 +69,7 @@ nav {
   align-items: center;
   padding: 0 var(--contentPad);
   height: 83px;
-  background: #fff;
+  background: #ffffff;
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -88,10 +89,12 @@ nav {
   flex-shrink: 0;
 }
 
-.nav-logo svg {
-  width: 62px;
-  height: 62px;
+.nav-logo svg,
+.nav-logo img {
+  width: 51px;
+  height: 51px;
   display: block;
+  object-fit: contain;
 }
 
 .nav-links {
@@ -167,7 +170,7 @@ nav {
 .btn-signin:hover { background: rgba(0, 0, 0, 0.06); }
 
 .btn-join {
-  background: var(--black);
+  background: var(--black)  ;
   color: #fff;
   padding: 7px 16px;
   border-radius: 50px;
@@ -196,7 +199,7 @@ nav {
   border-radius: 50%;
   transition: background .15s;
 }
-.nav-cart:hover { background: rgba(0,0,0,.06); }
+.nav-cart:hover { background: var(--houseGreen); }
 .nav-cart .cart-badge {
   position: absolute;
   top: -3px;
@@ -252,6 +255,160 @@ nav {
 }
 
 .btn-start-order:hover { background: rgba(255, 255, 255, 0.12); }
+a.btn-start-order { text-decoration: none; }
+
+/* ── HOME (fall layout reference) ── */
+body.home {
+  background: #fff;
+  color: var(--black);
+}
+
+body.home nav {
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+body.home .nav-links a {
+  color: var(--black);
+}
+
+body.home .nav-links a:hover,
+body.home .nav-links a.active {
+  color: var(--fallGreen);
+}
+
+body.home .nav-links a.active::after {
+  background: var(--fallGreen);
+}
+
+body.home .find-store {
+  color: var(--black);
+}
+
+body.home .find-store:hover {
+  color: var(--fallGreen);
+}
+
+body.home .btn-join {
+  background: var(--black);
+  border-color: var(--black);
+}
+
+body.home .btn-join:hover {
+  background: #333;
+  border-color: #333;
+}
+
+body.home .nav-cart {
+  color: var(--black);
+}
+
+body.home .nav-cart:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+body.home .nav-toggle {
+  color: var(--black);
+}
+
+body.home .announcement-bar {
+  background: var(--fallGreen);
+}
+
+body.home .promo-wrapper {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+
+body.home .card--fall {
+  background: var(--fallGreen);
+  min-height: 560px;
+}
+
+body.home .card--fall .card-text {
+  background: var(--fallGreen);
+  padding: 48px 64px;
+}
+
+body.home .card--fall .card-text h1,
+body.home .card--fall .card-text h2 {
+  font-size: 50px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+  max-width: 520px;
+}
+
+body.home .card--fall .card-text p {
+  font-size: 24px;
+  line-height: 1.45;
+  max-width: 520px;
+  margin-bottom: 32px;
+}
+
+body.home .card--gift {
+  min-height: 420px;
+}
+
+body.home .card-photo--gift {
+  background: #1e3932;
+}
+
+body.home footer {
+  background: #fff;
+  border-top: 1px solid #e5e5e5;
+}
+
+body.home .footer-col h4 {
+  color: var(--black);
+}
+
+body.home .footer-col a {
+  color: rgba(0, 0, 0, 0.72);
+}
+
+body.home .footer-col a:hover {
+  color: var(--black);
+}
+
+body.home .footer-divider {
+  border-top-color: #e5e5e5;
+}
+
+body.home .footer-legal a,
+body.home .footer-copy {
+  color: rgba(0, 0, 0, 0.58);
+}
+
+body.home .footer-legal a:hover {
+  color: var(--black);
+}
+
+@media (max-width: 768px) {
+  body.home nav.is-open .nav-links,
+  body.home nav.is-open .nav-right {
+    background: #fff;
+  }
+
+  body.home .card--fall {
+    min-height: unset;
+  }
+
+  body.home .card--fall .card-text {
+    padding: 40px 24px;
+  }
+
+  body.home .card--fall .card-text h1,
+  body.home .card--fall .card-text h2 {
+    font-size: 28px;
+  }
+
+  body.home .card--fall .card-text p {
+    font-size: 19px;
+  }
+}
 
 /* ── PROMO CARDS ── */
 .promo-wrapper {
@@ -378,7 +535,7 @@ nav {
 footer {
   border-top: 1px solid var(--border);
   padding: 48px var(--contentPad) 32px;
-  background: #fff;
+  background: #181a1b;
 }
 
 .footer-inner {
@@ -396,7 +553,7 @@ footer {
 .footer-col h4 {
   font-size: 16px;
   font-weight: 600;
-  color: var(--black);
+  color: #fff;
   margin-bottom: 24px;
   line-height: 1.4;
 }
@@ -405,7 +562,7 @@ footer {
   display: block;
   font-size: 14px;
   font-weight: 400;
-  color: var(--textMuted);
+  color: rgba(232, 230, 227, 0.87);
   text-decoration: none;
   margin-bottom: 12px;
   line-height: 1.5;
@@ -484,7 +641,8 @@ footer {
     height: 72px;
   }
 
-  .nav-logo svg { width: 48px; height: 48px; }
+  .nav-logo svg,
+  .nav-logo img { width: 48px; height: 48px; }
 
   .nav-toggle {
     display: block;

@@ -206,8 +206,8 @@
                   '<div class="co-field"><label for="co-first">Nombre *</label><input type="text" id="co-first" autocomplete="given-name" required placeholder="Juan"></div>' +
                   '<div class="co-field"><label for="co-last">Apellido *</label><input type="text" id="co-last" autocomplete="family-name" required placeholder="López"></div>' +
                 '</div>' +
-                '<div class="co-field"><label for="co-email">Tu email *</label><input type="email" id="co-email" autocomplete="email" required placeholder="tu@email.com"></div>' +
-                '<div class="co-field"><label for="co-phone">Teléfono</label><input type="tel" id="co-phone" autocomplete="tel" placeholder="+1 555 000 0000"></div>' +
+                '<div class="co-field"><label for="co-email">Tu email *</label><input type="email" id="co-email" autocomplete="email" required placeholder="tu@email.com (( OOC ))"></div>' +
+                '<div class="co-field"><label for="co-phone">Teléfono</label><input type="tel" id="co-phone" autocomplete="tel" placeholder="1224454"></div>' +
                 '<div class="co-field"><label for="co-pickup">Método de retiro *</label>' +
                   '<select id="co-pickup" required>' +
                     '<option value="">Seleccionar método</option>' +
@@ -283,7 +283,7 @@
         '<p class="co-confirm-sub">Orden #<strong>' + orderId + '</strong></p>' +
         (usedMailto
           ? '<div class="co-confirm-email-tip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 7l10 7 10-7"/></svg><span>Se abrió tu cliente de correo. Envía el email para completar la orden.</span></div><button class="btn-resend" id="btn-resend">Abrir correo de nuevo</button>'
-          : '<p class="co-confirm-msg">Tu orden fue enviada a <strong>' + (window.RESEND_CONFIG && window.RESEND_CONFIG.businessEmail) + '</strong>. Te confirmaremos en breve.</p>') +
+          : '<p class="co-confirm-msg">Tu orden fue enviada al equipo de Moon\'s Coffee. Te confirmaremos en breve.</p>') +
         '<div class="co-confirm-total">' + fmt(total) + ' total</div>' +
         '<ul class="co-confirm-items">' +
           cart.map(function (item) {

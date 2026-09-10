@@ -296,6 +296,98 @@
   text-underline-offset: 3px;
 }
 
+/* ── Featured Fall category ── */
+.featured-hero-title {
+  font-size: 50px;
+  font-weight: 600;
+  color: #006242;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 8px 0 32px;
+  text-align: left;
+}
+
+.featured-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 48px;
+}
+
+.featured-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.featured-item-photo {
+  width: 100%;
+  aspect-ratio: 1.17 / 1;
+  overflow: hidden;
+  background: #c45c26;
+  margin-bottom: 20px;
+}
+
+.featured-item-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.featured-item-photo--cream { background: #e8d5b7; }
+.featured-item-photo--spice { background: #b34d26; }
+.featured-item-photo--foam { background: #d4a574; }
+.featured-item-photo--matcha { background: #7a9a5a; }
+.featured-item-photo--banana { background: #e6c35c; }
+.featured-item-photo--pecan { background: #8b5a2b; }
+.featured-item-photo--berry { background: #c23b5a; }
+.featured-item-photo--bakery { background: #f0e6d8; }
+
+.featured-item h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--black);
+  margin-bottom: 12px;
+  line-height: 1.25;
+}
+
+.featured-item p {
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.72);
+  margin-bottom: 20px;
+  max-width: 420px;
+}
+
+.featured-item .btn-order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 16px;
+  border-radius: 50px;
+  border: 1px solid var(--black);
+  background: transparent;
+  color: var(--black);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.featured-item .btn-order:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.featured-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #006242;
+  margin-bottom: 6px;
+}
+
 /* ── Catalog: product grid (6 cols like Moon's Coffee) ── */
 .product-grid {
   display: grid;
@@ -418,4 +510,24 @@
   .menu-page-title { font-size: 28px; }
   .menu-section-title { font-size: 22px; }
   .catalog-section-title { font-size: 18px; }
+
+  .featured-pair {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .featured-hero-title {
+    font-size: 28px;
+    text-align: center;
+  }
+
+  .featured-item h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .featured-hero-title {
+    font-size: 36px;
+  }
 }

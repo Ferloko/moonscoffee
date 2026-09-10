@@ -4996,5 +4996,181 @@ window.MOON_PRODUCTS = {
       "Shopping Bag"
     ],
     "categorySlug": "shopping-bag"
+  },
+  "900001-hot": {
+    "id": 900001,
+    "form": "hot",
+    "name": 'Pumpkin Spice Latte',
+    "imageURL": 'https://images.unsplash.com/photo-1572442388796-11668a67e53d',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900002-iced": {
+    "id": 900002,
+    "form": "iced",
+    "name": 'Iced Pumpkin Spice Latte',
+    "imageURL": 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900003-iced": {
+    "id": 900003,
+    "form": "iced",
+    "name": 'Pumpkin Cream Cold Brew',
+    "imageURL": 'https://images.unsplash.com/photo-1517701550927-30f843f43067',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900004-iced": {
+    "id": 900004,
+    "form": "iced",
+    "name": 'Iced Pumpkin Cream Shaken Espresso',
+    "imageURL": 'https://images.unsplash.com/photo-1541167760496-1629452066c5',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900005-iced": {
+    "id": 900005,
+    "form": "iced",
+    "name": 'Iced Pumpkin Cream Chai',
+    "imageURL": 'https://images.unsplash.com/photo-1578374173705-969cbcffe298',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900006-iced": {
+    "id": 900006,
+    "form": "iced",
+    "name": 'Iced Pumpkin Cream Matcha',
+    "imageURL": 'https://images.unsplash.com/photo-1515823662972-da6a2e4d3009',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900007-iced": {
+    "id": 900007,
+    "form": "iced",
+    "name": 'Iced Banana Bread Chai',
+    "imageURL": 'https://images.unsplash.com/photo-1509042239860-f550ce710b93',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900008-iced": {
+    "id": 900008,
+    "form": "iced",
+    "name": 'Iced Banana Bread Latte',
+    "imageURL": 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900009-iced": {
+    "id": 900009,
+    "form": "iced",
+    "name": 'Iced Pecan Crunch Latte',
+    "imageURL": 'https://images.unsplash.com/photo-1485808191679-5f86510681a2',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900010-hot": {
+    "id": 900010,
+    "form": "hot",
+    "name": 'Pecan Cortado',
+    "imageURL": 'https://images.unsplash.com/photo-1511920170033-f8396924c348',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900011-iced": {
+    "id": 900011,
+    "form": "iced",
+    "name": 'Strawberry Açaí Energy Refresher',
+    "imageURL": 'https://images.unsplash.com/photo-1546173159-315724a31696',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti', 'Trenta'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900012-iced": {
+    "id": 900012,
+    "form": "iced",
+    "name": 'Iced Chaider',
+    "imageURL": 'https://images.unsplash.com/photo-1556679343-c7306c1976bc',
+    "productType": 'Beverage',
+    "sizes": ['Tall', 'Grande', 'Venti', 'Trenta'],
+    "defaultSize": 'Grande',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900013-single": {
+    "id": 900013,
+    "form": "single",
+    "name": 'Hedgehog Cake Pop',
+    "imageURL": 'https://images.unsplash.com/photo-1578985545062-69928b1d9587',
+    "productType": 'Food',
+    "sizes": ['1 Piece'],
+    "defaultSize": '1 Piece',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900014-single": {
+    "id": 900014,
+    "form": "single",
+    "name": 'Pumpkin Cream Cheese Muffin',
+    "imageURL": 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa',
+    "productType": 'Food',
+    "sizes": ['1 Piece'],
+    "defaultSize": '1 Piece',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900015-single": {
+    "id": 900015,
+    "form": "single",
+    "name": 'Double-Smoked Bacon, Cheddar & Egg Sandwich',
+    "imageURL": 'https://images.unsplash.com/photo-1525351484163-7529414344d8',
+    "productType": 'Food',
+    "sizes": ['1 Piece'],
+    "defaultSize": '1 Piece',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
+  },
+  "900016-single": {
+    "id": 900016,
+    "form": "single",
+    "name": 'Chicken Bacon Protein Pocket',
+    "imageURL": 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38',
+    "productType": 'Food',
+    "sizes": ['1 Piece'],
+    "defaultSize": '1 Piece',
+    "categoryPath": ["The Latest", "Featured"],
+    "categorySlug": "featured"
   }
 };
