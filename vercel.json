@@ -3,5 +3,12 @@
     "api/send-email.js": {
       "maxDuration": 10
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/starbucks_homepage.html",
+      "permanent": false
+    }
+  ]
 }
