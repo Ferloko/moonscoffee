@@ -7,3 +7,5 @@ export function GET(request) {
     'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer'
   }})
 }
+
+export const HEAD = GET

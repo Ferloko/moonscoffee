@@ -8,6 +8,7 @@ const pendingLink = '<a class="under" href="/pago/">Consultar el pago anterior �
 const methods = {local:'En barra',auto:'En coche',envio:'A domicilio'}
 const address = 'Portola Drive · Rockford Hills'
 let generation = 0
+const checked = new Set()
 async function call(path,data) {
   const res = await fetch('/api/'+path,{
     method:data?'POST':'GET', headers:{'Content-Type':'application/json'},
@@ -97,6 +98,10 @@ export function shop({state,save,esc,row,page}) {
     try {
       const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload))))).join('-')
       const attempt = state.attempt?.fingerprint===fingerprint ? state.attempt.id : crypto.randomUUID()
+      if (state.payment && !state.payment.finished && state.attempt?.fingerprint===fingerprint) {
+        location.assign('/pago/')
+        return
+      }
       state.attempt={fingerprint,id:attempt}
       localStorage.setItem('moon-coffee-1',JSON.stringify(state))
       const data=await call('checkout',{...payload,attempt})
@@ -123,7 +128,7 @@ export function shop({state,save,esc,row,page}) {
       root.innerHTML=`<div class="orderGrid"><div class="orderForm"><p class="micro">${esc(p.code)} · ${methods[p.method]}</p><h2>${title}</h2><p>${esc(text)}</p>${actions}</div>
         <aside class="bill dark"><h2>Tu pedido</h2>${p.cart.map(r=>line(r.q+' × '+product(r.id).name,money(unit(r)*r.q))).join('')}<hr>${line('Total GTAW','$'+p.amount)}</aside></div>`
     }
-    if (p.finished) {
+    if (p.finished && checked.has(p.id)) {
       if (p.finished==='failed') receipt('Pago rechazado','Tu carrito sigue guardado.',link('/checkout/','Volver al pago'))
       else receipt(p.live?'Pago confirmado':'Prueba completada',p.live?'Guarda tu número de pedido. '+address+'.':'Fleeca confirmó el pago de prueba. No se ha enviado al local ni ha habido cargos.',link('/carta/','Volver a la carta'))
       return
@@ -134,11 +139,13 @@ export function shop({state,save,esc,row,page}) {
     catch(e){message=e.message}
     if (revision!==generation) return
     if (['paid','failed'].includes(data?.state)) {
+      const alreadyPaid=p.finished==='paid'
+      checked.add(p.id)
       p.finished=data.state
       p.live=data.live
       delete state.attempt
       delete p.url
-      if (data.state==='paid' && data.live) {
+      if (!alreadyPaid && data.state==='paid' && data.live) {
         for (const item of p.cart) {
           const found=cart.find(r=>r.id===item.id && describe(r)===describe(item) && r.note===item.note)
           if (found) found.q-=item.q

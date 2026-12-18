@@ -103,7 +103,16 @@ async function notify(order) {
   } finally {await release('sending:'+order.id)}
 }
 
-async function verified(id,amount,data,order) {
+async function dispatch(order, isCallback) {
+  try { await notify(order) }
+  catch {
+    // Un fallo de correo no convierte un pago confirmado en uno pendiente.
+    console.error('Error de notificación en el pedido',order.code)
+    check(!isCallback,'Aviso al local pendiente de reintento.',503)
+  }
+}
+
+async function verified(id,amount,data,order,isCallback=false) {
   const bankMode = data.mode === 'sandbox' ? 0 : data.mode === 'live' ? 1 : data.mode
   check((data.payment_id === undefined || data.payment_id === id) && Number(data.amount) === amount &&
     [mode,String(mode)].includes(bankMode), 'Fleeca no confirmó los datos del pedido.',409)
@@ -111,7 +120,7 @@ async function verified(id,amount,data,order) {
   if (!order) return state
   if (state === 'paid') await reserve('paid:'+id,new Date().toISOString())
   if (await read('paid:'+id)) {
-    await notify(order)
+    await dispatch(order,isCallback)
     return 'paid'
   }
   if (state === 'failed') await put('failed:'+id,true)
@@ -126,7 +135,7 @@ export async function status(input) {
   check(!durable || order?.amount === amount,'No encontramos este pedido.',404)
   if (order) {
     if (await read('paid:'+id)) {
-      await notify(order)
+      await dispatch(order,false)
       return {state:'paid',live,amount}
     }
     if (await read('failed:'+id)) return {state:'failed',live,amount}
@@ -137,10 +146,11 @@ export async function status(input) {
 }
 
 export async function callback(request) {
-  enabled()
+  check(key,'Falta la clave del comercio.',503)
   const raw = Buffer.from(await request.arrayBuffer())
   const header = request.headers.get('x-fleeca-signature')?.replace(/^sha256=/i,'')
   check(valid(raw,header),'Firma no válida.',401)
+  enabled()
   const event = parse(raw.toString('utf8'))
   const data = event?.data ?? event
   const id = data?.payment_id
@@ -150,6 +160,6 @@ export async function callback(request) {
   const order = await read('order:'+id)
   check(order,'Pago desconocido.',404)
   const remote = data.amount == null || data.mode == null || !data.status ? await bank('payments/'+id) : data
-  await verified(id,order.amount,remote,order)
+  await verified(id,order.amount,remote,order,true)
   return {ok:true}
 }
