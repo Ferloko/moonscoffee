@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+*.log
+*.bundle
+*.zip
+.DS_Store
+Thumbs.db
+.openai/

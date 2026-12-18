@@ -1,0 +1,80 @@
+#bagBtn{border:1px solid currentColor;padding:.6em 1em;border-radius:3em}
+#count:empty{display:none}
+.unitPrice{font:750 1.7rem/1 Sans;letter-spacing:-.04em}
+.choices,.switch{display:flex;gap:.65rem;flex-wrap:wrap}
+.choices label,.orderForm>label{font:var(--mono);text-transform:uppercase;margin-top:1.25rem;flex:1 1 10rem}
+.choices select,.orderForm input:not([type=radio]){font:500 1rem Sans;width:100%;padding:.92rem .68rem;border:1px solid #291c1255;background:transparent;color:inherit;display:block;margin-top:.5rem;border-radius:0}
+#panel .primary+.under{margin-top:1.4rem}
+#panel details summary{gap:0}
+#panel .item strong{font-weight:bold}
+.primary:disabled{cursor:wait;opacity:.65}
+.purchase{max-width:1440px;margin:auto;padding-top:clamp(1.5rem,4vw,4.5rem);min-height:80svh;overflow:visible}
+.purchase h1{font-size:clamp(3.35rem,6.4vw,7rem);margin-block:.44em .65em}
+.purchase h1 em{display:inline-block;color:#86411d;line-height:.75}
+.progress{display:flex;list-style:none;gap:2.2rem;border-bottom:1px solid #23160038;padding-bottom:1.2rem;font:var(--mono);text-transform:uppercase}
+.progress li{display:flex;align-items:center;gap:.6em;color:#615449}
+.progress span{display:grid;place-items:center;border:1px solid;border-radius:50%;width:2em;height:2em}
+.progress [aria-current]{color:var(--ink);font-weight:bold}
+.progress [aria-current] span{background:var(--ink);color:var(--paper)}
+.orderGrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr);gap:7%;align-items:start}
+.bill{position:sticky;top:calc(var(--head) + 1rem);padding:clamp(1.45rem,3vw,3.8rem);background:radial-gradient(ellipse at 94% 0,#54321f,transparent 75%),#1d100a}
+.bill h2,.orderForm h2,.orderForm legend{font:760 clamp(1.6rem,2.45vw,2.8rem)/1 Sans;letter-spacing:-.05em;text-transform:none}
+.bill h2{padding-bottom:1.25rem}
+.bill .row{padding:.54rem 0}
+.bill b{font:var(--mono);font-size:1rem}
+.payTotal,.bill hr{border:none;border-top:1px dashed #eee6da75;margin:1rem 0}
+.bill .payTotal b,.payTotal{font:700 1.6rem Sans;letter-spacing:-.035em}
+.bill .primary{background:#ffd9ad;color:#2a140c;font-weight:750;padding:1.2rem .75rem}
+.bill p:not(:empty){color:#f4e6d9;margin-top:1rem;font-size:.9rem}
+.bill #error{color:#ffbea1}
+.orderForm{display:grid;gap:1rem;justify-items:start}
+.orderForm>*{width:100%;min-width:0}
+.orderForm .under,.lines>.under{margin-top:1.6rem;width:fit-content}
+.orderForm fieldset{border:none}
+.orderForm fieldset+h2,.orderForm label+h2{margin-top:1.5rem}
+.orderForm>label{margin-top:.25rem}
+.orderForm p{color:#634d3f;line-height:1.55}
+.switch{margin:1.5rem 0 .3rem}
+.switch label{flex:1;position:relative;cursor:pointer}
+.switch input{position:absolute;opacity:0}
+.switch span{display:block;text-align:center;padding:1rem .2rem;border:1px solid #291c1255}
+.switch input:checked+span{background:var(--ink);color:white}
+.switch input:focus-visible+span{outline:2px solid #a6631a;outline-offset:3px}
+.pending{margin-bottom:1.6rem}
+.orderRow{position:relative}
+.orderRow .item{padding:1.7rem 0 2.3rem;min-height:145px}
+.orderRow .item>img,.orderRow .drink{max-width:122px;width:20%;display:block}
+.orderRow .item b{font-size:clamp(1rem,1.65vw,1.6rem);line-height:1.08}
+.orderRow .item small{margin:.4rem 0;color:#654d39}
+.orderRow .item strong{font-weight:700}
+.remove{position:absolute;bottom:.8rem;right:0;text-decoration:underline;font-size:.87rem}
+.orderRow:last-of-type{border-bottom:1px solid #291c1255}
+@media(max-width:820px){
+ .orderGrid{grid-template-columns:100%;gap:2.5rem}
+ .orderRow .item .drink img{display:block}
+ .progress{gap:.4rem;justify-content:space-between;font-size:clamp(.59rem,2.4vw,.8rem);letter-spacing:-.02em}
+ .progress li{gap:.3em}
+ .switch{font-size:.87rem}
+ .purchase h1{margin-block:.55em .75em}
+ .orderRow .stepper{gap:.3rem}
+ .orderRow .stepper button{width:1.9rem}
+ #bagBtn{padding:.45rem .65rem}
+ #linePrice{font-size:.87rem}
+ .buy .primary{font-size:.8rem}
+}
+@media(max-width:480px){
+ .orderRow .item{display:grid;grid-template-columns:24% 1fr;padding:1.2rem 0}
+ .orderRow .item>img,.orderRow .item>.drink{width:100%;grid-row:1/3}
+ .orderRow .stepper{grid-column:2;gap:.7rem}
+ .orderRow .stepper button{width:2.3rem;height:2.3rem}
+ .remove{bottom:1.75rem}
+}
+.purchase{background:var(--paper)}
+.progress{align-items:center}
+@media(max-width:480px){
+ .purchase h1{margin-block:.4em .55em}
+ .orderGrid{gap:1.7rem}
+ .bill .row{padding:.4rem 0}
+ .bill h2{padding-bottom:.8rem}
+ .payTotal{margin:.8rem 0}
+}

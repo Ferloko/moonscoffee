@@ -1,14 +1,14 @@
 {
-  "functions": {
-    "api/send-email.js": {
-      "maxDuration": 10
-    }
-  },
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "redirects": [
-    {
-      "source": "/",
-      "destination": "/starbucks_homepage.html",
-      "permanent": false
-    }
+    {"source":"/starbucks_homepage.html","destination":"/","permanent":false},
+    {"source":"/starbucks_menu.html","destination":"/carta/","permanent":false},
+    {"source":"/starbucks_rewards.html","destination":"/club/","permanent":false},
+    {"source":"/starbucks_giftcards.html","destination":"/gift-cards/","permanent":false},
+    {"source":"/starbucks_egift.html","destination":"/gift-cards/","permanent":false},
+    {"source":"/cart.html","destination":"/carrito/","permanent":false},
+    {"source":"/checkout.html","destination":"/checkout/","permanent":false}
   ]
 }

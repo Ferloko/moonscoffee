@@ -1,0 +1,92 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createHmac,randomUUID} from 'node:crypto'
+import {products} from '../dist/data.js'
+import {price,breakdown} from '../dist/prices.js'
+import {GET} from '../api/fleeca/redirect.js'
+
+const key = randomUUID()
+Object.assign(process.env, {FLEECA_API_KEY:key,FLEECA_MODE:'1',VERCEL_ENV:'test',FLEECA_BASE_URL:'https://banco-es.gta.world',
+  KV_REST_API_URL:'https://kv.invalid',KV_REST_API_TOKEN:'test',RESEND_API_KEY:'test',
+  RESEND_TO_EMAIL:'test@example.invalid',RESEND_FROM:'shop@example.invalid'})
+const {POST:start} = await import('../api/checkout.js')
+const {POST:callback} = await import('../api/fleeca/callback.js')
+const {POST:status} = await import('../api/fleeca/status.js')
+const call = (fn,data,sig='') => fn(new Request('https://test.invalid',{method:'POST',body:JSON.stringify(data),headers:{
+  'content-type':'application/json','x-fleeca-signature':sig}}))
+const sign = data=>'sha256='+createHmac('sha256',key).update(JSON.stringify(data)).digest('hex')
+const cart=[{id:'iced-coffee-latte',selection:{size:'Grande',milk:'Avena',foam:'Espuma fría'},q:2}]
+const order={cart,method:'envio',address:'Casa 100',phone:'5551234',name:'Prueba Local',attempt:randomUUID(),live:true,amount:20}
+
+test('precios en centavos, recargos e impuesto sobre la entrega',()=>{
+  assert(products.every(p=>Number.isInteger(price(p)) && price(p)>0))
+  assert.deepEqual(breakdown(cart,'envio'),{subtotal:1560,tax:163,shipping:299,total:2022,amount:20,adjustment:-22})
+  assert.equal(breakdown(cart,'auto').amount,17)
+  assert.equal(breakdown([{id:'cafe-latte',q:1,selection:{size:'Tall',milk:'Entera'}}],'local').subtotal,445)
+})
+
+test('el retorno del banco nunca acredita un pago ni redirige a terceros',()=>{
+  const id=randomUUID()
+  for (const [param,target] of [[id,'/pago/?payment_id='+id],['https://unsafe.invalid','/pago/']]) {
+    const res = GET(new Request('https://test.invalid/?status=paid&payment_id='+param))
+    assert.equal(res.status,303)
+    assert.equal(res.headers.get('Location'),target)
+  }
+})
+
+test('pedido manipulado, firma incorrecta y comprobante alterado',async()=>{
+  for(const bad of [{cart:[]},{cart:[{id:'unknown',q:1}]},{cart:[{...cart[0],q:-1}]},
+    {cart:[{...cart[0],selection:{size:'Short'}}]},{amount:1},{live:false},{address:''}])
+    assert([400,409].includes((await call(start,{...order,...bad})).status))
+  assert.equal((await call(callback,{},'sha256=00')).status,401)
+  assert.equal((await call(status,{id:randomUUID(),amount:12,receipt:'fake'})).status,403)
+})
+
+test('banco y Redis simulados, reintentos, notificación única y rechazo',async t=>{
+  const kv=new Map()
+  let emails=0, charges=0, id, bankState='pending'
+  t.mock.method(globalThis,'fetch',async (url,opts)=>{
+    if(url==='https://kv.invalid'){
+      const [cmd,k,v,...args]=JSON.parse(opts.body)
+      let result=null
+      if(cmd==='SET' && !(args.includes('NX') && kv.has(k))){kv.set(k,v);result='OK'}
+      if(cmd==='GET')result=kv.get(k)??null
+      if(cmd==='DEL')kv.delete(k)
+      return Response.json({result})
+    }
+    if(url==='https://api.resend.com/emails'){
+      emails++
+      assert.equal(opts.headers['Idempotency-Key'],'moons-'+id)
+      return Response.json({})
+    }
+    assert.equal(opts.headers.Authorization,'Bearer '+key)
+    if (url.endsWith('/payment')) {
+      const body=JSON.parse(opts.body)
+      assert.equal(body.amount,20)
+      assert.equal(body.mode,1)
+      charges++
+      id=randomUUID()
+      return Response.json({payment_id:id,payment_link:'https://banco-es.gta.world/pay/'+id})
+    }
+    assert(url.endsWith('/payments/'+id))
+    return Response.json({data:{payment_id:id,mode:'live',amount:20,status:bankState}})
+  })
+  const result=await (await call(start,order)).json()
+  assert.equal(result.id,id)
+  assert.deepEqual(await (await call(start,order)).json(),result)
+  assert.equal(charges,1)
+  assert.equal((await (await call(status,result)).json()).state,'pending')
+  const payload={payment_id:id,amount:20,status:'payment_successful',mode:'live'}
+  for(const diff of [{amount:19},{mode:'sandbox'}]){
+    const bad={...payload,...diff}
+    assert.equal((await call(callback,bad,sign(bad))).status,409)
+  }
+  assert.equal(emails,0)
+  for(let i=0;i<2;i++)assert.equal((await call(callback,payload,sign(payload))).status,200)
+  assert.equal((await (await call(status,result)).json()).state,'paid')
+  assert.equal(emails,1)
+  bankState='payment_failed'
+  const second=await (await call(start,{...order,attempt:randomUUID()})).json()
+  assert.equal((await (await call(status,second)).json()).state,'failed')
+  assert.equal(emails,1)
+})
