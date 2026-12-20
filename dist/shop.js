@@ -25,7 +25,7 @@ function amounts(cart,method) {
     line('Entrega',t.shipping?money(t.shipping):'Sin coste')+
     line('Impuesto · 8,75 %',money(t.tax))+
     (t.adjustment?line('Redondeo Fleeca',(t.adjustment>0?'+':'−')+money(Math.abs(t.adjustment))):'')+
-    '<div class="payTotal">'+line('Total GTAW','$'+t.amount)+'</div>'
+    '<div class="payTotal">'+line('Total','$'+t.amount)+'</div>'
 }
 
 function summary(cart,checkout) {
@@ -55,12 +55,14 @@ export function shop({state,save,esc,row,page}) {
   const revision = ++generation
   const cart = state.cart
   if (page==='pago') return resultPage()
+  const historyLink=state.payment?.finished==='paid' ? link('/pago/',state.payment.surveyed?'Ver mi último pedido':'Ver y valorar mi último pedido') :
+    state.payment && !state.payment.finished ? pendingLink : ''
   if (!cart.length) {
-    root.innerHTML = '<div class="orderForm"><h2>El carrito está vacío</h2>'+link('/carta/','Buscar algo rico')+(state.payment?pendingLink:'')+'</div>'
+    root.innerHTML = '<div class="orderForm"><h2>El carrito está vacío</h2>'+link('/carta/','Buscar algo rico')+historyLink+'</div>'
     return
   }
   const checkout = page==='checkout'
-  root.innerHTML = (state.payment && !state.payment.finished?'<div class="pending">'+pendingLink+'</div>':'')+
+  root.innerHTML = (historyLink?'<div class="pending">'+historyLink+'</div>':'')+
     '<div class="orderGrid">'+(checkout ? fields() :
       '<div class="lines">'+cart.map((r,i)=>'<div class="orderRow">'+row(r,true,i)+'<button class="remove" data-remove="'+i+'" aria-label="Eliminar '+esc(product(r.id).name)+'">Eliminar</button></div>').join('')+
       link('/carta/','Seguir comprando')+'</div>')+summary(cart,checkout)+'</div>'
@@ -128,7 +130,7 @@ export function shop({state,save,esc,row,page}) {
     }
     const receipt = (title,text,actions='')=>{
       root.innerHTML=`<div class="orderGrid"><div class="orderForm"><p class="micro">${esc(p.code)} · ${methods[p.method]}</p><h2>${title}</h2><p>${esc(text)}</p>${actions}</div>
-        <aside class="bill dark"><h2>Tu pedido</h2>${p.cart.map(r=>line(r.q+' × '+product(r.id).name,money(unit(r)*r.q))).join('')}<hr>${line('Total GTAW','$'+p.amount)}</aside></div>`
+        <aside class="bill dark"><h2>Tu pedido</h2>${p.cart.map(r=>line(r.q+' × '+product(r.id).name,money(unit(r)*r.q))).join('')}<hr>${line('Total','$'+p.amount)}</aside></div>`
     }
     if (checked.has(p.id)) {
       const verified=checked.get(p.id)
@@ -139,7 +141,21 @@ export function shop({state,save,esc,row,page}) {
           if(revision!==generation) return
           root.innerHTML=confirmation({...p,live:verified.live,amount:verified.amount},methods[p.method],esc)
           document.body.classList.add('orderSuccess')
-          stopEffects=animateOrder(root.firstElementChild,p.code)
+          const onSurvey=verified.live ? async answers=>{
+            const result=await call('survey',{...answers,id:p.id,amount:verified.amount,receipt:p.receipt})
+            if (!result.submitted) throw Error('No pudimos guardar tu valoración. Inténtalo de nuevo.')
+            p.surveyed=true
+            // No reemplazar el carrito si cambió en otra pestaña mientras se enviaba.
+            try {
+              const current=JSON.parse(localStorage.getItem('moon-coffee-1'))
+              if(current?.payment?.id===p.id){
+                current.payment.surveyed=true
+                localStorage.setItem('moon-coffee-1',JSON.stringify(current))
+              }
+            } catch {}
+            return result
+          } : null
+          stopEffects=animateOrder(root.firstElementChild,p.code,onSurvey)
         } catch {
           document.body.classList.remove('orderSuccess')
           receipt(verified.live?'Pago confirmado':'Prueba completada',verified.live?'Guarda tu número de pedido. '+address+'.':'No hubo ningún cargo.',link('/carta/','Volver a la carta'))

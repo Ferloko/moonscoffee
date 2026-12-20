@@ -12,7 +12,7 @@ const types = {
 }
 
 const routes = new Map()
-for (const path of ['checkout','fleeca/redirect','fleeca/callback','fleeca/status']) {
+for (const path of ['checkout','survey','fleeca/redirect','fleeca/callback','fleeca/status']) {
   routes.set('/api/'+path,await import('../api/'+path+'.js'))
 }
 

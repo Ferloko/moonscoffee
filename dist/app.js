@@ -122,6 +122,7 @@ function basket(){
  ${gift?'<p>Usarás '+beverages(applied)+' de tu tarjeta. Quedarán '+beverages(gift.left-applied)+'.</p>':''}
  ${state.member?'<p class="earn">Este pedido suma '+stars(totals().drinks-(redeem>=8?1:0))+(redeem?' y usa '+stars(redeem):'')+'.</p>':''}
   <div class="row">Unidades <b>${total}</b></div><button id="copy" class="primary">Copiar mi lista</button><button id="confirm" class="under">Simular pedido</button><p class="note">La simulación no envía pedidos ni genera cobros. Los premios y las tarjetas de prueba no descuentan saldo en Fleeca.</p></details>`
+ if(state.payment?.finished==='paid')panel.insertAdjacentHTML('beforeend',link('/pago/',state.payment.surveyed?'Ver mi último pedido':'Ver y valorar mi último pedido'))
  if(!drawer.open){drawer.showModal();drawer.scrollTop=0}
 }
 async function copyList(){

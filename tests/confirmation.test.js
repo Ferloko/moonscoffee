@@ -19,6 +19,10 @@ test('cada producto tiene su imagen para la confirmación',()=>{
     assert(html.includes(file))
     assert(html.includes('Pago confirmado'))
     assert(!html.includes('NaN'))
+    assert(!/GTAW|guardar PDF/.test(html))
+    assert(html.includes('Encuesta de satisfacción'))
+    for(const field of ['productRating','serviceRating'])
+      assert.equal(html.split('name="'+field+'"').length-1,5)
   }
 })
 test('el ticket incluye extras, envío y redondeo con el signo correcto',()=>{

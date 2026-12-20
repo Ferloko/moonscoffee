@@ -21,11 +21,11 @@
 .thanksCopy em{display:block;transform:rotate(-6deg);color:var(--gold);font-size:.94em;margin-top:.09em;letter-spacing:-.06em;padding-left:.24em}
 .thanksCopy p{max-width:30ch;font-size:clamp(1rem,1.22vw,1.4rem);color:#f2e5d6;line-height:1.5;font-weight:450;letter-spacing:-.01em}
 .thanksActions{display:flex;align-items:center;gap:.7rem;margin-top:2rem}
-.thanksActions a,.thanksActions button,.saveSlip,.copyRef{display:flex;justify-content:center;align-items:center;border-radius:4rem}
+.thanksActions a,.thanksActions button,.surveyAction,.copyRef{display:flex;justify-content:center;align-items:center;border-radius:4rem}
 .thanksActions a,.thanksActions button{height:3.25rem}
 .thanksActions a{background:var(--cream);color:#21130a;gap:1.35rem;font-weight:700;font-size:.97rem;padding:0 1.5rem}
 .thanksActions button{width:3.25rem;border:1px solid #ffe7c290}
-.thanksActions svg,.saveSlip svg,.copyRef svg{width:1.2rem;height:1.2rem;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none}
+.thanksActions svg,.surveyAction svg,.copyRef svg{width:1.2rem;height:1.2rem;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none}
 .thanksActions button:hover svg{transform:rotate(-65deg);transition:transform .3s}
 .lunarArt{aspect-ratio:1;position:relative;width:100%;pointer-events:none;--x:0;--y:0;--sy:0}
 .skyRings,.sparkles,.floatGroup,.orderOrbit{position:absolute;inset:0}
@@ -72,7 +72,7 @@
 .slipTotal{font-weight:700;letter-spacing:-.04em;font-size:1.28rem;margin-top:.95rem;padding-top:.7rem}
 .slipTotal b{font-size:1.68rem}
 .slipEnd{color:#825534}
-.saveSlip{width:100%;background:#271609;color:#fffaf1;gap:.55rem;margin-top:1rem;padding:.85rem;font-size:.91rem;font-weight:650}
+.surveyAction{width:100%;background:#271609;color:#fffaf1;gap:.55rem;margin-top:1rem;padding:.85rem;font-size:.91rem;font-weight:650}
 .orderSuccess footer{border-top:1px solid #ffcc8636}
 
 @keyframes slipIn{from{transform:translateY(-80px) rotate(5deg);opacity:0}65%{transform:translateY(8px) rotate(-1.5deg)}to{opacity:1;transform:none}}
@@ -130,7 +130,7 @@
 @media print{
  @page{margin:12mm}
  .orderSuccess,.orderSuccess .purchase{color:black;background:white}
- .orderSuccess header,.orderSuccess footer,.orderSuccess .thanksCopy,.orderSuccess .lunarArt,.orderSuccess .saveSlip,.orderSuccess .copyRef,.orderSuccess .purchase:before,.coffeeSlip:before,.coffeeSlip:after{display:none}
+ .orderSuccess header,.orderSuccess footer,.orderSuccess .thanksCopy,.orderSuccess .lunarArt,.orderSuccess .surveyAction,.orderSuccess .copyRef,.orderSuccess .purchase:before,.coffeeSlip:before,.coffeeSlip:after{display:none}
  .orderSuccess main,.celebrate,.slipHolder,.coffeeSlip,.orderSuccess .purchase{display:block;min-height:0;padding:0;overflow:visible;animation:none;filter:none;background:none}
  .coffeeSlip li,.slipCosts,.slipTotal,.slipEnd{break-inside:avoid}
  .trial{color:black;border:1px solid black}
@@ -153,4 +153,48 @@ body:has(.verifying) .purchase{display:grid;place-items:center;min-height:calc(1
 @media print{
  .orderRef small{font-size:0}
  .orderRef small:before{content:'N.º de pedido';font-size:.69rem}
+}
+.feedback{margin:auto;max-width:calc(100% - 1.6rem);width:29rem;height:fit-content;max-height:90dvh;background:#fff9ee;color:#261609;padding:0;border-radius:1.4rem;box-shadow:0 25px 80px #0a040440}
+.feedback[open]{animation:surveyIn .32s ease-out both}
+.feedback::backdrop{background:#110905ac;backdrop-filter:blur(7px)}
+.feedbackHead{position:relative;padding:1.65rem 1.8rem 1.9rem;background:radial-gradient(ellipse at 90% 150%,#a65525,transparent 70%),#241209;color:#fff7e9}
+.feedbackHead small{font:var(--mono);font-size:.7rem;letter-spacing:.055em;color:#ffcd97;text-transform:uppercase}
+.feedbackHead h3{font:750 clamp(1.65rem,7.5vw,2.32rem)/1.1 Sans;letter-spacing:-.055em;margin-top:.65rem}
+.feedbackHead em{font-size:1.3em;color:#ffcb8b;letter-spacing:-.045em}
+.exitSurvey{position:absolute;right:.7rem;top:.6rem;font-size:1.75rem;width:2.75rem;height:2.75rem;line-height:1}
+.feedback form,.surveyDone{padding:1.3rem 1.8rem 1.7rem}
+.feedbackIntro,.surveyDone p{color:#674d3c;font-size:.9rem}
+.feedback fieldset{border:none;min-width:0;border-bottom:1px dashed #49271345;padding:.3rem 0 .7rem;margin:1rem 0}
+.feedback legend,.commentBox{font-weight:700;font-size:1.04rem;letter-spacing:-.02em}
+.scoreRow,.scoreStars{display:flex;align-items:center;justify-content:space-between}
+.scoreStars{flex:1;max-width:15rem}
+.scoreStars label{position:relative;display:grid;place-items:center;cursor:pointer;width:20%;height:2.8rem}
+.scoreStars input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.scoreStars svg{pointer-events:none;width:min(8vw,2.1rem);height:auto;stroke:#a88565;stroke-width:1.25;fill:transparent;stroke-linejoin:round;transition:transform .18s}
+.scoreStars label:has(:checked) svg,.scoreStars label:has(~ label :checked) svg{fill:#e79a31;stroke:#aa580c}
+.scoreStars label:has(:focus-visible){outline:2px solid #874714;border-radius:6px}
+.scoreText{font-size:.84rem;color:#795030;text-align:right;margin-left:.5rem}
+.commentBox{display:block}
+.commentBox span{font-size:.8rem;color:#765c4b;font-weight:500;margin-left:.35rem}
+.commentBox textarea{display:block;margin-top:.5rem;width:100%;border-radius:.7rem;background:#fffdf9;border:1px solid #c8b49d;font:400 1rem/1.4 Sans;padding:.75rem;color:inherit;resize:vertical}
+.feedbackError:not(:empty){font-size:.9rem;color:#a2291f;margin-top:.75rem}
+.feedback .surveyAction{padding:.95rem}
+.feedback .surveyAction:disabled{opacity:.7;cursor:wait}
+.surveyDone{text-align:center}
+.surveyDone img{width:4.5rem}
+.surveyDone strong{display:block;font-size:1.45rem;letter-spacing:-.05em;margin:.6rem 0}
+@keyframes surveyIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@media(hover:hover){
+ .scoreStars label:hover svg{transform:scale(1.12)}
+ .scoreStars:has(label:hover) label:is(:hover,:has(~ label:hover)) svg{fill:#f7b555;stroke:#aa580c}
+ .scoreStars label:hover~label svg{fill:transparent;stroke:#a88565}
+}
+@media(max-width:450px){
+ .feedbackHead,.feedback form,.surveyDone{padding:1.25rem}
+ .scoreText{font-size:.75rem}
+ .feedbackHead small{font-size:.63rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .feedback[open]{animation:none}
+ .scoreStars svg{transition:none}
 }

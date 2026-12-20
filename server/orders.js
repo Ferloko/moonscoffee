@@ -88,7 +88,7 @@ async function notify(order) {
   if (await read('sent:'+order.id) || !await reserve('sending:'+order.id,1,30)) return
   try {
     const text = [
-      'Pago verificado de $'+order.amount+' GTAW · '+order.id,
+      'Pago verificado de $'+order.amount+' · '+order.id,
       order.name+' · '+order.phone,
       ({local:'En barra',auto:'En coche',envio:'Entrega'})[order.method]+' '+order.address,
       ...order.items.map(i=>i.q+' × '+i.name+' '+describe(i)+' · '+money(i.q*i.unit)+(i.note?' ('+i.note+')':''))
@@ -127,12 +127,31 @@ async function verified(id,amount,data,order,isCallback=false) {
   return state
 }
 
-export async function status(input) {
+async function receiptOrder(input) {
   enabled()
   const {id,amount,receipt:proof} = input || {}
   check(uuid(id) && Number.isSafeInteger(amount) && valid('moons:receipt:'+mode+':'+id+':'+amount,proof),'El comprobante de pago no es válido.',403)
   const order = durable ? await read('order:'+id) : null
   check(!durable || order?.amount === amount,'No encontramos este pedido.',404)
+  return {id,amount,order}
+}
+
+export async function submitSurvey(input) {
+  const {id,order} = await receiptOrder(input)
+  check(live && order && await read('paid:'+id),'Solo puedes valorar un pedido confirmado.',403)
+  const {productRating,serviceRating,comment=''}=input
+  check([productRating,serviceRating].every(n=>Number.isInteger(n) && n>=1 && n<=5),
+    'Puntúa el producto y el servicio del 1 al 5.')
+  check(typeof comment==='string' && comment.length<=500,'El comentario admite hasta 500 caracteres.')
+  const created=await reserve('survey:'+id,{
+    code:order.code,products:order.items.map(i=>i.name),method:order.method,
+    productRating,serviceRating,comment:comment.trim(),submittedAt:new Date().toISOString()
+  })
+  return {submitted:true,duplicate:!created}
+}
+
+export async function status(input) {
+  const {id,amount,order}=await receiptOrder(input)
   if (order) {
     if (await read('paid:'+id)) {
       await dispatch(order,false)

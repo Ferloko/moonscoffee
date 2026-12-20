@@ -9,6 +9,7 @@ const key = randomUUID()
 Object.assign(process.env, {FLEECA_API_KEY:key,FLEECA_MODE:'1',VERCEL_ENV:'test',FLEECA_BASE_URL:'https://banco-es.gta.world',
   KV_REST_API_URL:'https://kv.invalid',KV_REST_API_TOKEN:'test',RESEND_API_KEY:'test',
   RESEND_TO_EMAIL:'test@example.invalid',RESEND_FROM:'shop@example.invalid'})
+const {POST:survey} = await import('../api/survey.js')
 const {POST:start} = await import('../api/checkout.js')
 const {POST:callback} = await import('../api/fleeca/callback.js')
 const {POST:status} = await import('../api/fleeca/status.js')
@@ -76,6 +77,8 @@ test('banco y Redis simulados, reintentos, notificación única y rechazo',async
   assert.deepEqual(await (await call(start,order)).json(),result)
   assert.equal(charges,1)
   assert.equal((await (await call(status,result)).json()).state,'pending')
+  const response={id,amount:result.amount,receipt:result.receipt,productRating:5,serviceRating:4,comment:'Muy bueno'}
+  assert.equal((await call(survey,response)).status,403)
   const payload={payment_id:id,amount:20,status:'payment_successful',mode:'live'}
   for(const diff of [{amount:19},{mode:'sandbox'}]){
     const bad={...payload,...diff}
@@ -85,6 +88,19 @@ test('banco y Redis simulados, reintentos, notificación única y rechazo',async
   for(let i=0;i<2;i++)assert.equal((await call(callback,payload,sign(payload))).status,200)
   assert.equal((await (await call(status,result)).json()).state,'paid')
   assert.equal(emails,1)
+  assert.equal((await call(survey,{...response,receipt:'invalid'})).status,403)
+  for (const invalid of [{productRating:0},{serviceRating:6},{serviceRating:1.5},{comment:'a'.repeat(501)}]){
+    assert.equal((await call(survey,{...response,...invalid})).status,400)
+  }
+  const first=await call(survey,response)
+  assert.deepEqual(await first.json(),{submitted:true,duplicate:false})
+  const secondSubmission=await call(survey,{...response,productRating:1})
+  assert.deepEqual(await secondSubmission.json(),{submitted:true,duplicate:true})
+  const saved=JSON.parse(kv.get('moons:live:survey:'+id))
+  assert.equal(saved.productRating,5)
+  assert.equal(saved.serviceRating,4)
+  assert.equal(saved.code,result.code)
+  assert.equal(saved.phone,undefined)
   bankState='payment_failed'
   const second=await (await call(start,{...order,attempt:randomUUID()})).json()
   assert.equal((await (await call(status,second)).json()).state,'failed')

@@ -68,3 +68,9 @@ En Vercel abre el proyecto, entra en Settings → Environment Variables y config
 - Los reintentos de un mismo pedido en modo 1 reutilizan el enlace. El correo de Resend usa una clave de idempotencia. Si falla, se puede reintentar mediante otra consulta o reenvío del callback. No hay tarea de reintento automática.
 - El navegador conserva el carrito y el último comprobante. Moon’s Club y las Gift Cards son simulaciones locales sin descuento en Fleeca. La sede que procesa pedidos es el dominio de Vercel.
 - `npm test` verifica las rutas y ejecuta pruebas de pagos con servicios simulados. Para usar un archivo de configuración local privado ejecuta `node --env-file=.env.local scripts/serve.mjs` con Node 24.
+
+## Encuesta de satisfacción
+
+Después del pago, el cliente puede abrir la encuesta desde el ticket o volver al último pedido desde el carrito en el mismo navegador. Puede dar de 1 a 5 estrellas al producto y al servicio y escribir un comentario opcional de hasta 500 caracteres.
+
+Para consultar las respuestas, abre el explorador de datos de Upstash y filtra las claves por `moons:live:survey:*`. Cada entrada contiene el código del pedido, los productos, la modalidad de entrega, las dos puntuaciones, el comentario y la fecha. Caduca 30 días después del envío. El servidor exige un comprobante válido y un pedido pagado. Solo guarda la primera respuesta. En modo de prueba el envío se simula sin guardar datos.
