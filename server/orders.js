@@ -1,3 +1,4 @@
+import {checkoutConfig} from './readiness.js'
 import {createHash, createHmac, timingSafeEqual} from 'node:crypto'
 import {product} from '../dist/data.js'
 import {price,breakdown,defaults,describe,money} from '../dist/prices.js'
@@ -6,11 +7,10 @@ import {durable, read, put, reserve, release} from './ledger.js'
 
 const env = process.env
 const key = env.FLEECA_API_KEY?.trim()
-const base = (env.FLEECA_BASE_URL || 'https://banco-es.gta.world').replace(/\/+$/, '')
-const live = env.FLEECA_MODE === '1'
+const {base,config}=checkoutConfig(env,durable)
+export {config}
+const {live}=config
 const mode = Number(live)
-const hosts = ['https://banco-es.gta.world','https://banking.gta.world']
-export const config = {live, ready:Boolean(key && hosts.includes(base) && (!live || (durable && env.VERCEL_ENV !== 'preview')))}
 const sign = raw => createHmac('sha256',key).update(raw).digest('hex')
 function valid(raw, hex) {
   return typeof hex === 'string' && /^[a-f0-9]{64}$/i.test(hex)
