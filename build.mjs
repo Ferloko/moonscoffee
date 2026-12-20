@@ -26,7 +26,7 @@ function page(route,title,body,desc='Explora la carta de Moon’s Coffee en Port
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} — Moon’s Coffee</title><meta name="description" content="${desc}">
 <meta name="theme-color" content="#1c100b"><link rel="icon" href="/assets/moon.png">
 <link rel="preload" href="/assets/sans.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/allura.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/loyalty.css"><link rel="stylesheet" href="/shop.css"><script type="module" src="/app.js"></script>${!route?'<script type="module" src="/home.js"></script>':''}
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/loyalty.css"><link rel="stylesheet" href="/shop.css">${route==='pago'?'<link rel="stylesheet" href="/confirmation.css">':''}<script type="module" src="/app.js"></script>${!route?'<script type="module" src="/home.js"></script>':''}
 </head><body class="${route?'inner':'home'}" data-page="${route}">${masthead}<main id="main">${body}</main>${footer}</body></html>`)
  count++
 }

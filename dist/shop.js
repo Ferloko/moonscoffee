@@ -7,8 +7,8 @@ const line = (title,value)=>'<div class="row"><span>'+title+'</span><b>'+value+'
 const pendingLink = '<a class="under" href="/pago/">Consultar el pago anterior ↗</a>'
 const methods = {local:'En barra',auto:'En coche',envio:'A domicilio'}
 const address = 'Portola Drive · Rockford Hills'
-let generation = 0
-const checked = new Set()
+let generation = 0, stopEffects
+const checked = new Map()
 async function call(path,data) {
   const res = await fetch('/api/'+path,{
     method:data?'POST':'GET', headers:{'Content-Type':'application/json'},
@@ -119,6 +119,8 @@ export function shop({state,save,esc,row,page}) {
 
   async function resultPage() {
     const p=state.payment
+    stopEffects?.()
+    document.body.classList.remove('orderSuccess')
     const id=new URLSearchParams(location.search).get('payment_id')
     if (!p || (id && p.id!==id)) {
       root.innerHTML='<div class="orderForm"><h2>Sin comprobante local</h2><p>Abre el pedido en el navegador desde el que iniciaste el pago. Revisa tu cuenta de Fleeca antes de repetir la compra.</p>'+link('/carrito/','Ver carrito')+'</div>'
@@ -128,19 +130,31 @@ export function shop({state,save,esc,row,page}) {
       root.innerHTML=`<div class="orderGrid"><div class="orderForm"><p class="micro">${esc(p.code)} · ${methods[p.method]}</p><h2>${title}</h2><p>${esc(text)}</p>${actions}</div>
         <aside class="bill dark"><h2>Tu pedido</h2>${p.cart.map(r=>line(r.q+' × '+product(r.id).name,money(unit(r)*r.q))).join('')}<hr>${line('Total GTAW','$'+p.amount)}</aside></div>`
     }
-    if (p.finished && checked.has(p.id)) {
-      if (p.finished==='failed') receipt('Pago rechazado','Tu carrito sigue guardado.',link('/checkout/','Volver al pago'))
-      else receipt(p.live?'Pago confirmado':'Prueba completada',p.live?'Guarda tu número de pedido. '+address+'.':'Fleeca confirmó el pago de prueba. No se ha enviado al local ni ha habido cargos.',link('/carta/','Volver a la carta'))
+    if (checked.has(p.id)) {
+      const verified=checked.get(p.id)
+      if (verified.state==='failed') receipt('Pago rechazado','Tu carrito sigue guardado.',link('/checkout/','Volver al pago'))
+      else {
+        try {
+          const {confirmation,animateOrder}=await import('./confirmation.js')
+          if(revision!==generation) return
+          root.innerHTML=confirmation({...p,live:verified.live,amount:verified.amount},methods[p.method],esc)
+          document.body.classList.add('orderSuccess')
+          stopEffects=animateOrder(root.firstElementChild,p.code)
+        } catch {
+          document.body.classList.remove('orderSuccess')
+          receipt(verified.live?'Pago confirmado':'Prueba completada',verified.live?'Guarda tu número de pedido. '+address+'.':'No hubo ningún cargo.',link('/carta/','Volver a la carta'))
+        }
+      }
       return
     }
-    receipt('Validando el pago','Estamos comprobando el estado con Fleeca…')
+    root.innerHTML='<div class="verifying"><img src="/assets/moon.png" alt=""><p>Comprobando el pago con Fleeca…</p></div>'
     let data, message
     try {data=await call('fleeca/status',{id:p.id,amount:p.amount,receipt:p.receipt})}
     catch(e){message=e.message}
     if (revision!==generation) return
     if (['paid','failed'].includes(data?.state)) {
       const alreadyPaid=p.finished==='paid'
-      checked.add(p.id)
+      checked.set(p.id,data)
       p.finished=data.state
       p.live=data.live
       delete state.attempt
