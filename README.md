@@ -4,9 +4,10 @@ Web en español de la cafetería de Portola Drive, Rockford Hills. Incluye la ca
 
 ## Arranque local
 
-Usa Node.js 20 o posterior con npm. El proyecto solo usa módulos integrados de Node.js. Ejecuta estos comandos desde la raíz del repositorio.
+Usa Node.js 20 o posterior con npm. Usa el cliente oficial de Redis para las conexiones nativas. Ejecuta estos comandos desde la raíz del repositorio.
 
 ```sh
+npm ci
 npm run build
 npm test
 npm start
@@ -52,7 +53,8 @@ En Vercel abre el proyecto, entra en Settings → Environment Variables y config
 | `FLEECA_API_KEY` | Clave privada del comercio. Sin ella el botón de pago permanece deshabilitado. |
 | `FLEECA_MODE` | `0` para pruebas, por defecto. `1` para cobrar dólares del juego en producción. |
 | `FLEECA_BASE_URL` | Por defecto `https://banco-es.gta.world`. Para el servidor internacional, `https://banking.gta.world`. |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Conecta un Redis de Upstash desde Vercel Marketplace. También admite `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`. Obligatorio para modo 1. |
+| `REDIS_URL` o `KV_URL` | Conexión nativa de Redis. Se recomienda TLS con `rediss://`. Para el modo 1 se necesita esta conexión o la alternativa REST. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Alternativa REST de Upstash. También admite `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`. |
 | `RESEND_API_KEY`, `RESEND_FROM`, `RESEND_TO_EMAIL` | Opcionales en conjunto. Remitente verificado y buzón del local para recibir el detalle de cada pago confirmado en modo 1. |
 
 1. Prueba primero con `FLEECA_MODE=0`. Comprueba en `/api/checkout` que `ready` sea verdadero y `live` falso. La prueba sin Redis consulta al banco al volver y no guarda pedidos en el servidor.
@@ -74,3 +76,6 @@ En Vercel abre el proyecto, entra en Settings → Environment Variables y config
 Después del pago, el cliente puede abrir la encuesta desde el ticket o volver al último pedido desde el carrito en el mismo navegador. Puede dar de 1 a 5 estrellas al producto y al servicio y escribir un comentario opcional de hasta 500 caracteres.
 
 Para consultar las respuestas, abre el explorador de datos de Upstash y filtra las claves por `moons:live:survey:*`. Cada entrada contiene el código del pedido, los productos, la modalidad de entrega, las dos puntuaciones, el comentario y la fecha. Caduca 30 días después del envío. El servidor exige un comprobante válido y un pedido pagado. Solo guarda la primera respuesta. En modo de prueba el envío se simula sin guardar datos.
+
+
+Al vincular una base de datos a Production, vuelve a desplegar el proyecto. La consulta a `/api/checkout` comprueba la lectura y escritura de una clave temporal de estado sin crear pedidos. Si `ready` es falso, `order_storage` indica una conexión ausente o ambigua y `order_storage_connection` indica que Redis no pudo completar la comprobación. Este diagnóstico no valida las credenciales bancarias con una compra.
