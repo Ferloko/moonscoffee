@@ -1,7 +1,8 @@
 import {createClient} from '@redis/client'
 import {redisConfig} from './redis-config.js'
 
-const {url,token,connection} = redisConfig(process.env)
+const {url,token,connection,issue} = redisConfig(process.env)
+export const storageIssue=issue
 export const durable = Boolean(connection || (url && token))
 let client,connecting
 async function redis() {

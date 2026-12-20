@@ -3,11 +3,11 @@ import {createHash, createHmac, timingSafeEqual} from 'node:crypto'
 import {product} from '../dist/data.js'
 import {price,breakdown,defaults,describe,money} from '../dist/prices.js'
 import {check, uuid, parse} from './http.js'
-import {durable, read, put, reserve, release} from './ledger.js'
+import {durable, storageIssue, read, put, reserve, release} from './ledger.js'
 
 const env = process.env
 const key = env.FLEECA_API_KEY?.trim()
-const {base,config}=checkoutConfig(env,durable)
+const {base,config}=checkoutConfig(env,durable,storageIssue)
 export {config}
 const {live}=config
 const mode = Number(live)
