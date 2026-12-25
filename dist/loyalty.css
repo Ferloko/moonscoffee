@@ -36,10 +36,10 @@
 .starMeter i{color:#ffffff69;line-height:0;font-size:5cqw;background:transparent;transform:none}
 .starMeter .inked{color:var(--gold);filter:drop-shadow(0 0 6px #f98935)}
 .how,#premios{text-align:center;color:var(--night)}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;margin-top:3.7rem}
-.trio i{width:3rem;height:3rem;display:grid;place-items:center;border-radius:50%;margin:0 auto 1.6rem;border:1.5px solid;font:650 1.4rem Sans}
-.trio h3,#rewardView h3{font-size:clamp(1.4rem,2vw,2.3rem);letter-spacing:-.045em;line-height:1.04;margin-bottom:.85rem}
-.trio p,#rewardView p:not(.micro),.ledger p,.wallet p{line-height:1.55;max-width:37ch;margin:auto}
+.clubSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;margin-top:3.7rem}
+.clubSteps i{width:3rem;height:3rem;display:grid;place-items:center;border-radius:50%;margin:0 auto 1.6rem;border:1.5px solid;font:650 1.4rem Sans}
+.clubSteps h3,#rewardView h3{font-size:clamp(1.4rem,2vw,2.3rem);letter-spacing:-.045em;line-height:1.04;margin-bottom:.85rem}
+.clubSteps p,#rewardView p:not(.micro),.ledger p,.wallet p{line-height:1.55;max-width:37ch;margin:auto}
 #premios{padding-inline:0;padding-bottom:0;background:#e8e9e6}
 .tiers{display:flex;justify-content:center;margin-top:2rem}
 .tiers button{padding:1.2rem clamp(1.5rem,4vw,5rem);font-size:clamp(1.5rem,2vw,2.15rem);font-weight:750;border-bottom:4px solid transparent}
@@ -130,7 +130,7 @@
  header .tools a:first-child span,#menu span+span{display:none}
 }
 @media(max-width:760px){
- .loyalHero,.giftHero,.giftHero.mini,.ledger,.editor,.trio{grid-template-columns:1fr}
+ .loyalHero,.giftHero,.giftHero.mini,.ledger,.editor,.clubSteps{grid-template-columns:1fr}
  .loyalHero,.giftHero{padding:0 6vw;gap:0}
  .loyalCopy,.giftHero.mini .loyalCopy{padding:3.4rem 0 0}
  .loyalCopy :is(h1,h2),.inner .loyalCopy h1,.mini .loyalCopy h2{font-size:min(15vw,6rem)}
@@ -140,8 +140,8 @@
  .sky,.stack{margin:1rem auto 1.7rem;width:min(100%,470px)}
  .loyalPass{width:96%;border-radius:1rem}
  .giftArt{border-radius:3vw}
- .trio{gap:2.5rem;margin-top:2.4rem}
- .trio i{margin-bottom:1rem}
+ .clubSteps{gap:2.5rem;margin-top:2.4rem}
+ .clubSteps i{margin-bottom:1rem}
  .tiers{margin-top:.65rem}
  #rewardView{flex-direction:column;text-align:center;gap:2rem;padding:2rem 6vw}
  #rewardView>div{width:100%}

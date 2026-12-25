@@ -8,7 +8,7 @@ const stack=`<div class="stack" aria-hidden="true">${giftCard(3)}${giftCard(1)}$
 export const homeclub=`<section class="loyalHero mini"><div class="loyalCopy"><p class="micro">Moon’s Club</p><h2>Colecciona<br><em>estrellas.</em></h2><p class="pitch">Suma una estrella por bebida y elige entre tres premios en nuestro club de demostración.</p>${link('/club/','Conocer el Club')}</div>${pass}</section>`
 export const giftPromo=`<section class="giftHero mini">${stack}<div class="loyalCopy"><p class="micro">Gift Cards</p><h2>Un café<br><em>contigo.</em></h2><p class="pitch">Elige una ilustración y escribe una invitación para esa persona con la que siempre queda una charla pendiente.</p>${link('/gift-cards/','Crear una tarjeta')}</div></section>`
 export const club=`<section class="loyalHero"><div class="loyalCopy">${intro('★ Programa de recompensas','Club','Cada bebida suma una estrella. Tú eliges cuándo canjearlas y qué pedir con ellas.')}<div id="join"></div><a class="jump" href="#premios">Ver premios ↓</a><small>Demostración local · Los premios solo se aplican a pedidos simulados.</small></div>${pass}</section>
-<section class="how"><h2>Cómo funciona</h2><div class="trio">
+<section class="how"><h2>Cómo funciona</h2><div class="clubSteps">
 <article><i>1</i><h3>Activa tu tarjeta</h3><p>Únete con un toque. Tu saldo se guarda en este navegador.</p></article>
 <article><i>2</i><h3>Suma estrellas</h3><p>Elige tus bebidas y pulsa «Simular pedido» en las opciones del Club del carrito. Cada bebida suma una estrella.</p></article>
 <article><i>3</i><h3>Elige tu premio</h3><p>Cuando tengas suficientes estrellas, añade el producto a tu bolsa y elige el canje antes de confirmar.</p></article>
