@@ -139,6 +139,14 @@ test('Club · importe fijo, alta solo con pago confirmado y saldo independiente 
   for(let i=0;i<2;i++)assert.equal((await call(callback,event,sign(event))).status,200)
   assert.equal(activations,1)
   kv.delete('moons:live:order:'+id)
+  // La credencial queda asociada al socio incluso si cambia el comercio.
+  const {createHash}=await import('node:crypto')
+  const recovered='b'.repeat(64)
+  const access='moons:live:club:access:'+id
+  assert.equal(JSON.parse(kv.get(access)),createHash('sha256').update(pass.receipt).digest('hex'))
+  kv.set(access,JSON.stringify(createHash('sha256').update(recovered).digest('hex')))
+  assert.equal((await call(club,pass)).status,403)
+  pass.receipt=recovered
   assert.equal((await call(club,{...pass,receipt:'bad'})).status,403)
   assert.deepEqual(await (await call(club,pass)).json(),{state:'paid',code:pass.code,points:0,events:[]})
 })

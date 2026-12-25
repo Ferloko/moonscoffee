@@ -191,3 +191,4 @@
 #clubInfo button{margin-right:1em;color:var(--gold)}
 #join{max-width:100%}
 #join[hidden]{display:none}
+#enroll form[hidden]{display:none}

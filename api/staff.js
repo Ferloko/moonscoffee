@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {adjust,roster,listOrders,advance,durable} from '../server/ledger.js'
+import {member,reserve,adjust,roster,listOrders,advance,durable} from '../server/ledger.js'
 import {check,uuid,parse,endpoint} from '../server/http.js'
 
 const cookie='__Host-moons-staff'
@@ -37,6 +37,12 @@ export async function POST(request){
     const email=uuid(token)&&await auth({action:'check',token})
     check(email,denied,401)
     if(action==='members')return {email,members:await roster()}
+    if(action==='recover'){
+      check(uuid(id)&&await member(id),'Socio no encontrado.',404)
+      const code=randomUUID()
+      check(await reserve('club:reset:'+code,{id,by:email},600),'Inténtalo de nuevo.',503)
+      return {code}
+    }
     if(action==='stars'){
       check(uuid(id)&&uuid(operation)&&Number.isInteger(diff)&&((diff>0&&diff<=50)||[-4,-8,-12].includes(diff)))
       check(await adjust(id,diff,email,operation),'Saldo insuficiente o tarjeta no encontrada.',409)

@@ -58,7 +58,7 @@ function clubUpdate(){
 }
 let openClub=()=>{},showKey=()=>{}
 function activate(){openClub()}
-if($('#join')||$('.points'))import('./club.js').then(({init})=>init({
+if($('#join')||$('.points'))import('./club.js?v=2').then(({init})=>init({
  setCard:value=>{card=value;clubUpdate()},
  bind:(open,key)=>{openClub=open;showKey=key}
 }))

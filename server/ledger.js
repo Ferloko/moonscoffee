@@ -121,3 +121,17 @@ export async function adjust(id,diff,by,operation){
     return 1`
   return send(['EVAL',script,2,members,prefix+'club:events:'+id,id,operation,JSON.stringify({by,time:Date.now(),diff})])
 }
+
+// Credenciales independientes de la clave de cobros, solo para altas confirmadas.
+export const clubAccess=id=>read('club:access:'+id)
+export const saveAccess=(id,hash)=>command('SET','club:access:'+id,JSON.stringify(hash),'NX')
+export async function exchangeCode(code,hash){
+  const script=`local value=redis.call('get',KEYS[1])
+    if not value then return false end
+    local id=cjson.decode(value).id
+    if redis.call('hexists',KEYS[2],id)==0 then return false end
+    redis.call('set',ARGV[1]..id,ARGV[2])
+    redis.call('del',KEYS[1])
+    return id`
+  return send(['EVAL',script,2,prefix+'club:reset:'+code,members,prefix+'club:access:',JSON.stringify(hash)])
+}

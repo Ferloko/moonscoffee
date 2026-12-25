@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s)
 async function post(route,body){
  const r=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(18000)})
  const data=await r.json()
- if(!r.ok)throw Error(data.error||'No se pudo comprobar el pago.')
+ if(!r.ok)throw Object.assign(Error(data.error||'No se pudo comprobar el pago.'),{status:r.status})
  return data
 }
 export function init({setCard,bind}){
@@ -37,14 +37,21 @@ export function init({setCard,bind}){
   localStorage.setItem(key,JSON.stringify(data))
   pass=data
  }
- function open(){
-  if(pass)return check()
+ function open(recoverOnly=false){
+  if(pass&&!recoverOnly)return check()
   show(`<h2>Únete al Club</h2><p>Unirme al club Moon's · Pago único de <b>$500</b> con Fleeca. El equipo usará estos datos para localizar tu tarjeta en tienda.</p>
   <form><label>Nombre y apellido del personaje<input required minlength="2" maxlength="65" name="name" autocomplete="off"></label>
   <label>Teléfono del personaje<input required type="tel" maxlength="22" name="phone" autocomplete="off"></label>
   <button class="payButton">Continuar a Fleeca · $500 →</button><output></output></form>
-  <details><summary>Ya soy socio · Recuperar tarjeta</summary><form><input required aria-label="Clave privada" placeholder="Clave privada de recuperación"><button class="payButton">Recuperar</button><output></output></form></details>`)
+  <details><summary>Ya soy socio · Recuperar tarjeta</summary><form><input required aria-label="Clave privada" placeholder="Clave privada o código del equipo"><button class="payButton">Recuperar</button><output></output></form></details>`)
   const [form,restore]=modal.querySelectorAll('form')
+  if(recoverOnly){
+   form.hidden=true
+   modal.querySelector('h2').textContent='Recuperar tarjeta'
+   modal.querySelector('p').textContent='Introduce tu clave privada o pide al equipo un código de un solo uso. Tu saldo se mantiene y no se realiza ningún cobro.'
+   modal.querySelector('details').open=true
+   restore.querySelector('input').focus()
+  }
   let attempt=crypto.randomUUID()
   form.oninput=()=>{attempt=crypto.randomUUID()}
   form.onsubmit=async e=>{
@@ -61,12 +68,24 @@ export function init({setCard,bind}){
   }
   restore.onsubmit=async e=>{
    e.preventDefault()
-   const [id,receipt]=restore.querySelector('input').value.trim().split('.')
+   const value=restore.querySelector('input').value.trim()
+   const btn=restore.querySelector('button')
+   btn.disabled=true
    try{
-    const c=await post('club',{id,receipt})
-    if(c.state!=='paid')throw Error('Pago sin confirmar.')
-    remember({id,receipt});modal.close();check()
+    localStorage.setItem('moon-pass-test','1');localStorage.removeItem('moon-pass-test')
+    if(value.includes('.')){
+     const [id,receipt]=value.split('.')
+     const c=await post('club',{id,receipt})
+     if(c.state!=='paid')throw Error('Pago sin confirmar.')
+     remember({id,receipt})
+    }else{
+     const data=await post('club',{code:value})
+     remember({id:data.id,receipt:data.receipt})
+    }
+    modal.close();await check()
+    if(!value.includes('.')&&$('#recoverKey'))recovery()
    }catch(err){restore.querySelector('output').textContent=err.message}
+   finally{btn.disabled=false}
   }
  }
  function action(label,fn){
@@ -102,6 +121,16 @@ export function init({setCard,bind}){
   }catch(err){
    if(current!==revision)return
    info.textContent=err.message+' '
+   if([403,404].includes(err.status)){
+    info.textContent='No pudimos validar tu tarjeta anterior. Si ya pagaste, pide un código al equipo para recuperar tu saldo. '
+    action('Recuperar tarjeta',()=>open(true))
+    action('No completé el pago',()=>{
+     if(!confirm('Comprueba antes tu cuenta de Fleeca. Si ya pagaste $500, cancela y recupera tu tarjeta. ¿Desvincular el intento anterior de este navegador?'))return
+     localStorage.removeItem(key)
+     location.reload()
+    })
+    return
+   }
    action('Reintentar',check)
   }
  }

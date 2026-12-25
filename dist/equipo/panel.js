@@ -106,6 +106,18 @@ $('exit').onclick=async()=>{
  try{await api('logout')}catch{$('error').textContent='No se pudo confirmar el cierre. Cierra el navegador y borra las cookies del sitio.'}
 }
 $('list').onclick=async e=>{
+ const recovery=e.target.dataset.recover
+ if(recovery&&page==='members'&&!busy){
+  const m=members.find(m=>m.id===recovery)
+  if(!m||!confirm('¿Verificaste la identidad de '+m.name+' y su tarjeta '+m.code+'? Al usar el código se sustituirá la clave privada anterior.'))return
+  busy=true
+  try{
+   const {code}=await api('recover',{id:m.id})
+   if(page==='members'&&!$('dashboard').hidden)prompt('Entrega solo al titular. Código de un uso válido durante 10 minutos. Copia el código:',code)
+  }catch(err){$('notice').textContent=err.message}
+  finally{busy=false}
+  return
+ }
  const id=e.target.dataset.id
  if(!id||busy)return
  const row=rows.find(o=>o.id===id)
@@ -145,6 +157,7 @@ function renderMembers(){
  <h3>${esc(m.name)}</h3><p>${esc(m.phone)} · Alta ${new Date(m.joined).toLocaleDateString('es')} · $500</p>
  <details data-code="${esc(m.code)}" ${expanded.has(m.code)?'open':''}><summary>Últimos movimientos</summary>
  ${m.events.map(e=>'<p>'+new Date(e.time).toLocaleString('es')+' · '+esc(e.by)+' · '+(e.diff>0?'+':'')+e.diff+' ★</p>').join('')||'Sin movimientos'}</details>
+ <button type="button" data-recover="${esc(m.id)}">Recuperar acceso</button>
  <form data-member="${esc(m.id)}">
  <label>Estrellas por compra<input type="number" name="qty" min="1" max="50" value="1" required></label>
  <button>Sumar ★</button>

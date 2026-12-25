@@ -1,10 +1,11 @@
 import {checkoutConfig} from './readiness.js'
-import {createHash, createHmac, timingSafeEqual} from 'node:crypto'
+import {randomBytes,createHash, createHmac, timingSafeEqual} from 'node:crypto'
 import {product} from '../dist/data.js'
 import {price,breakdown,defaults,describe,money} from '../dist/prices.js'
 import {check, uuid, parse} from './http.js'
-import {member,enroll,durable, storageIssue, read, put, reserve, release} from './ledger.js'
+import {clubAccess,saveAccess,exchangeCode,member,enroll,durable, storageIssue, read, put, reserve, release} from './ledger.js'
 
+const accessHash=proof=>createHash('sha256').update(proof).digest('hex')
 const env = process.env
 const key = env.FLEECA_API_KEY?.trim()
 const {base,config}=checkoutConfig(env,durable,storageIssue)
@@ -85,6 +86,7 @@ export async function start(input) {
   if(club)code="CL-"+id.replaceAll("-","").slice(0,12).toUpperCase()
   const result = {id, code, url:url.href, amount:order.amount, receipt:receipt(id,order.amount)}
   if (durable) {
+    if(club)order.accessHash=accessHash(result.receipt)
     check(await reserve('order:'+id,{...order,code,id,mode,created:new Date().toISOString()}),'Pago duplicado.',409)
     await put(slot,{digest,result})
   }
@@ -112,7 +114,10 @@ async function notify(order) {
 }
 
 async function dispatch(order, isCallback) {
-  if(order.method==='club')return enroll(order)
+  if(order.method==='club'){
+    if(order.accessHash)await saveAccess(order.id,order.accessHash)
+    return enroll(order)
+  }
   try { await notify(order) }
   catch {
     // Un fallo de correo no convierte un pago confirmado en uno pendiente.
@@ -194,16 +199,29 @@ export async function callback(request) {
 
 export async function clubStatus(input){
   enabled()
+  check(live,'Club no disponible.',503)
+  if(uuid(input?.code)){
+    const secret=randomBytes(32).toString('hex')
+    const id=await exchangeCode(input.code,accessHash(secret))
+    check(id,'Código caducado o ya utilizado.',403)
+    return {id,receipt:secret}
+  }
   const {id,receipt:proof}=input||{}
-  check(live && uuid(id) && valid('moons:receipt:1:'+id+':500',proof),'Clave de tarjeta inválida.',403)
+  const denied='No pudimos validar la tarjeta guardada.'
+  check(uuid(id)&&typeof proof==='string'&&/^[a-f0-9]{64}$/.test(proof),denied,403)
+  const hash=accessHash(proof)
+  const stored=await clubAccess(id)
+  check(stored ? stored===hash : valid('moons:receipt:1:'+id+':500',proof),denied,403)
   let card=await member(id)
   if(!card){
     const order=await read('order:'+id)
     check(order?.method==='club','No encontramos la tarjeta.',404)
+    if(order.accessHash)check(order.accessHash===hash,denied,403)
     const result=await status({id,amount:500,receipt:proof})
     if(result.state!=='paid')return {state:result.state}
     card=await member(id)
   }
+  if(card&&!stored)await saveAccess(id,hash)
   check(card,'No se pudo consultar la tarjeta.',503)
   return {state:'paid',code:card.code,points:card.points,events:card.events.map(({time,diff})=>({time,diff}))}
 }
