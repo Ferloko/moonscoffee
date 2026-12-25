@@ -79,3 +79,7 @@ Para consultar las respuestas, abre el explorador de datos de Upstash y filtra l
 
 
 Al vincular una base de datos a Production, vuelve a desplegar el proyecto. La consulta a `/api/checkout` comprueba la lectura y escritura de una clave temporal de estado sin crear pedidos. Si `ready` es falso, `order_storage` indica una conexión ausente o ambigua y `order_storage_connection` indica que Redis no pudo completar la comprobación. Este diagnóstico no valida las credenciales bancarias con una compra.
+
+## Gift Cards en Supabase
+
+Las invitaciones se guardan en public.gift_cards. La función moon_invitation admite crear, recuperar y descontar bebidas de prueba con un código privado aleatorio. Solo se guarda su hash en la base de datos. El navegador conserva el código y una copia local. Para recuperar una tarjeta en otro dispositivo, copia el código en Mis tarjetas. El PNG no contiene el código. La opción de quitar solo retira la copia local. Las tarjetas antiguas se pueden guardar al abrirlas y confirmar la migración. No otorgan crédito en Fleeca.

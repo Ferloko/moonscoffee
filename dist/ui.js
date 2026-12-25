@@ -31,6 +31,6 @@ export const questions=[
  ['¿Dónde consulto ingredientes y alérgenos?','Las imágenes y descripciones son orientativas. Si tienes alergias o necesitas adaptar una bebida, pregunta en barra antes de pedir.'],
  ['¿Dónde veo los precios?','Los precios son dólares de GTA World. El carrito desglosa el impuesto del 8,75 %, la entrega a domicilio y el redondeo al dólar más cercano para Fleeca.'],
  ['¿Cómo funciona el club?','Activa tu tarjeta y suma una estrella por bebida en los pedidos simulados. Canjea 4 por una pieza de panadería, 8 por una bebida o 12 por una bebida y un postre. Los premios solo funcionan en esta demostración.'],
- ['¿Dónde se guarda mi selección?','Tus favoritos, la bolsa, las tarjetas, las estrellas y el último pedido simulado se guardan en este navegador. Puedes borrarlos desde la página de ayuda.']
+ ['¿Dónde se guarda mi selección?','Tus favoritos, la bolsa, los códigos de las tarjetas, las estrellas y el último pedido simulado se guardan en este navegador. Puedes borrar los datos locales desde Ayuda. Las invitaciones guardadas en Supabase se conservan. Guarda antes sus códigos privados.']
 ]
 export const faq=rows=>rows.map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')

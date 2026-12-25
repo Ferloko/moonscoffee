@@ -174,3 +174,9 @@
  .mini .loyalCopy h2{font-size:min(12vw,5rem)}
  .loyalPass:after{font-size:9cqw;top:-18%}
 }
+#recoverGift{display:flex;flex-wrap:wrap;gap:1rem;margin:1.5rem 0}
+#recoverCode,#giftCode{border:1px solid #49271870;padding:1rem;background:#fffcf6;color:var(--ink);font:500 1rem Sans;border-radius:.6rem;min-width:0}
+#recoverCode{flex:1 1 250px}
+#giftCode{display:block;font:var(--mono);font-size:clamp(.62rem,2.7vw,.9rem);width:100%;padding:.9rem .2rem;text-align:center;margin:1rem auto}
+#recoverGift .pill{background:var(--cherry);color:white}
+#giftStatus,#recoverStatus{font-size:.95rem}

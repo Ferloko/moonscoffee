@@ -1,3 +1,4 @@
+import {invitation} from './cards.js'
 import {unit,describe,money,breakdown} from './prices.js'
 import {shop} from './shop.js'
 import {products,product,categories,byRef,guides,slug} from './data.js'
@@ -134,9 +135,20 @@ async function copyList(){
    panel.querySelector('textarea')?.remove();b.after(t);t.select();b.textContent='Seleccionar lista'
  }
 }
-function confirm(){
+async function confirm(){
  const {drinks,gift,applied}=totals()
- if(gift)gift.left-=applied
+ if(gift?.cloud){
+   const btn=$('#confirm')
+   btn.disabled=true
+   try{
+     gift.operation??=crypto.randomUUID()
+     save()
+     const data=await invitation(gift.id,'use',{count:applied,operation:gift.operation})
+     gift.left=data.left
+     delete gift.operation
+     if(data.conflict){save();basket();toast('Saldo actualizado. Revisa tu pedido.');return}
+   }catch(err){btn.disabled=false;toast(err.message);return}
+ }else if(gift)gift.left-=applied
  giftId=""
  const used=redeem||0
  if(state.member){
@@ -385,9 +397,23 @@ function printGift(canvas,g){
 }
 function renderWallet(){
  const list=$('#giftList')
- list.innerHTML=state.gifts?.length?state.gifts.map((g,i)=>'<article><img src="/assets/gift-'+Number(g.design)+'.webp" alt=""><div><b>Para '+esc(g.to)+'</b><p>'+beverages(g.qty)+' · '+(g.left?g.left+(g.left===1?' disponible':' disponibles'):'Agotada')+'</p></div><button class="under" data-open="'+i+'">Ver tarjeta</button><button data-remove="'+i+'">Eliminar</button></article>').join(''):'<p>Aquí se guardarán las invitaciones que crees en este navegador.</p>'
+ list.innerHTML=state.gifts?.length?state.gifts.map((g,i)=>'<article><img src="/assets/gift-'+Number(g.design)+'.webp" alt=""><div><b>Para '+esc(g.to)+'</b><p>'+beverages(g.qty)+(g.cloud?' · Supabase':' · Solo local')+' · '+(g.left?g.left+(g.left===1?' disponible':' disponibles'):'Agotada')+'</p></div><button class="under" data-open="'+i+'">Ver tarjeta</button><button data-remove="'+i+'">Quitar de aquí</button></article>').join(''):'<p>Crea una invitación o recupera una con su código.</p>'
 }
 async function showGift(g){
+ if(!g.cloud){
+   const stored=await invitation(g.id,'create',g)
+   Object.assign(g,stored)
+   save()
+ }else{
+   Object.assign(g,await invitation(g.id))
+   save()
+ }
+ $('#giftCode').value=g.id
+ $('#copyGift').textContent='Copiar código'
+ $('#copyGift').onclick=async()=>{
+   try{await navigator.clipboard.writeText(g.id);$('#copyGift').textContent='Código copiado'}
+   catch{$('#giftCode').select()}
+ }
  const c=document.createElement('canvas');c.width=1200;c.height=1390
  await Promise.all([document.fonts.ready,$('.word img').decode(),$('[data-design="'+g.design+'"] .giftArt>img').decode()])
  printGift(c,g)
@@ -419,26 +445,58 @@ if(form){
    $('#personalizar').scrollIntoView({block:'start'})
  })
  form.oninput=e=>{e.target.setCustomValidity('');updatePreview()}
- form.onsubmit=e=>{
+ form.onsubmit=async e=>{
    e.preventDefault()
    for(let field of [form.elements.recipient,form.elements.sender]){
      if(!field.value.trim()){field.setCustomValidity('Escribe un nombre.');field.reportValidity();return}
    }
    const g=readGift()
    state.gifts??=[]
-   if(!state.gifts[0]||!Object.keys(g).every(k=>g[k]===state.gifts[0][k])||!state.gifts[0].left){state.gifts.unshift({...g,id:crypto.randomUUID(),left:g.qty});save()}
-   showGift(g)
+   const btn=form.querySelector('button.pill')
+   btn.disabled=true
+   $('#giftStatus').textContent='Guardando…'
+   try{
+     const card=await invitation(crypto.randomUUID(),'create',{...g,left:g.qty})
+     state.gifts.unshift(card)
+     save()
+     $('#giftStatus').textContent='Guardada en Supabase.'
+     await showGift(card)
+   }catch(err){$('#giftStatus').textContent=err.message}
+   finally{btn.disabled=false}
+ }
+ $('#recoverGift').onsubmit=async e=>{
+   e.preventDefault()
+   const id=$('#recoverCode').value.trim().toLowerCase()
+   const status=$('#recoverStatus')
+   status.textContent='Buscando tarjeta…'
+   try{
+     const card=await invitation(id)
+     state.gifts=[card,...(state.gifts||[]).filter(x=>x.id!==id)]
+     save()
+     $('#recoverCode').value=''
+     status.textContent='Tarjeta recuperada.'
+     await showGift(card)
+   }catch(err){status.textContent=err.message}
  }
  $('#giftReady .dismiss').onclick=()=>$('#giftReady').close()
  $('#giftList').onclick=e=>{
    const b=e.target.closest('button')
    if(!b)return
-   if(b.dataset.open!=null)showGift(state.gifts[+b.dataset.open])
+   if(b.dataset.open!=null){
+     const card=state.gifts[+b.dataset.open]
+     if(!card.cloud&&!b.dataset.upload){b.dataset.upload='1';b.textContent='Guardar en Supabase';return}
+     showGift(card).catch(err=>toast(err.message))
+   }
    if(b.dataset.remove!=null){
      if(!b.dataset.confirm){b.dataset.confirm=1;b.textContent='Confirmar';return}
-     state.gifts.splice(+b.dataset.remove,1);save();toast('Invitación eliminada')
+     state.gifts.splice(+b.dataset.remove,1);save();toast('Tarjeta retirada de este navegador')
    }
  }
 }
 
 update()
+if(form) for(const card of state.gifts||[]){
+ if(card.cloud)invitation(card.id).then(fresh=>{
+   if(card.left!==fresh.left && state.gifts.includes(card)){card.left=fresh.left;save()}
+ }).catch(()=>{$('#recoverStatus').textContent='No se pudo actualizar el saldo. Vuelve a abrir la tarjeta.'})
+}
