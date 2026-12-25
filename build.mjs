@@ -16,7 +16,7 @@ const masthead=`<svg class="symbols" aria-hidden="true"><defs><symbol id="diagon
 <a class="word" href="/" aria-label="Moon’s Coffee, inicio">${logo}</a>
 <div class="tools"><a href="/locales/">${icon('pin')}<span>El local</span></a><a href="/favoritos/" aria-label="Mis favoritos" class="favLink">${icon('heart')}</a><button id="bagBtn" aria-label="Carrito">${icon('bag')}<span>Carrito</span><b id="count"></b></button></div></header>
 <div id="mega" hidden><div class="megaBody">${directory}<a class="menuAd" href="/temporada/">${image('pistachio')}<span>Colección pistacho</span></a></div></div>`
-const footer=`<footer class="dark"><div class="directory"><a href="/" aria-label="Moon’s Coffee, inicio">${logo}</a><p class="micro">Portola Drive<br>Rockford Hills</p></div>${directory}<div class="legal"><span>© 2026 Moon’s Coffee · Rockford Hills</span><a href="/ayuda/#privacidad">Privacidad</a><a href="#main">Volver arriba</a></div></footer>
+const footer=`<footer class="dark"><div class="directory"><a href="/" aria-label="Moon’s Coffee, inicio">${logo}</a><p class="micro">Portola Drive<br>Rockford Hills</p></div>${directory}<div class="legal"><span>© 2026 Moon’s Coffee · Rockford Hills</span><a href="/equipo/">Acceso de trabajadores</a><a href="/ayuda/#privacidad">Privacidad</a><a href="#main">Volver arriba</a></div></footer>
 <dialog id="drawer" aria-labelledby="drawerTitle"><div class="row"><h2 id="drawerTitle">Carrito</h2><button id="close" aria-label="Cerrar">×</button></div><div id="panel"></div></dialog><div id="notice" role="status"></div>`
 let count=0
 function page(route,title,body,desc='Explora la carta de Moon’s Coffee en Portola Drive, Rockford Hills. Horario variable de 15:00 a 23:00.'){

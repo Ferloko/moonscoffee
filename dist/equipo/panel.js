@@ -1,0 +1,115 @@
+import {product} from '../data.js'
+const $=s=>document.getElementById(s)
+const stages={nuevo:'Nuevo',preparando:'En preparación',listo:'Listo',entregado:'Entregado',pendiente:'Pago pendiente',rechazado:'Pago rechazado'}
+const next={nuevo:'Preparar',preparando:'Marcar listo',listo:'Entregar'}
+const methods={local:'En barra',auto:'En coche',envio:'A domicilio'}
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let rows=[],page='orders',revision=0,busy=false
+async function api(action,params={}){
+ const res=await fetch('/api/staff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...params}),signal:AbortSignal.timeout(20000)})
+ const data=await res.json()
+ if(res.status===401)clear()
+ if(!res.ok)throw Error(data.error||'No se pudo conectar.')
+ return data
+}
+function clear(){
+ revision++
+ rows=[]
+ $('list').replaceChildren()
+ $('stats').replaceChildren()
+ $('user').textContent=''
+ $('dashboard').hidden=true
+ $('gate').hidden=false
+ $('login').reset()
+ $('search').value=''
+}
+function tab(name){
+ page=name
+ document.querySelectorAll('nav button').forEach(b=>{
+  const selected=b.dataset.page===page
+  b.setAttribute('aria-pressed',selected)
+  if(selected)$('title').textContent=b.textContent
+ })
+ $('status').hidden=page==='reviews'
+ $('status').innerHTML='<option value="">Todos los estados</option>'+Object.entries(stages).filter(([s])=>page!=='orders'||next[s]).map(([s,t])=>'<option value="'+s+'">'+t+'</option>').join('')
+ render()
+}
+function render(){
+ const active=rows.filter(o=>next[o.stage])
+ const paid=rows.filter(o=>o.paid)
+ const today=paid.filter(o=>new Date(o.paid).toDateString()===new Date().toDateString())
+ const reviews=rows.filter(o=>o.survey)
+ const cards=[['En curso',active.length],['Listos',active.filter(o=>o.stage==='listo').length],['Pagados hoy',today.length],['Ventas de hoy','$'+today.reduce((a,o)=>a+o.amount,0)]]
+ $('stats').innerHTML=cards.map(([label,n])=>'<div>'+label+'<strong>'+n+'</strong></div>').join('')
+ const q=$('search').value.trim().toLowerCase()
+ const selected=(page==='orders'?active:page==='reviews'?reviews:rows).filter(o=>
+  (!$('status').value||o.stage===$('status').value)&&(!$('method').value||o.method===$('method').value)&&
+  [o.name,o.code,o.phone,...o.items.map(i=>i.name)].join(' ').toLowerCase().includes(q))
+ if(page==='orders')selected.reverse()
+ const open=new Set([...document.querySelectorAll('details[open]')].map(el=>el.dataset.code))
+ $('list').innerHTML=selected.map(o=>{
+   const s=o.survey
+   const items=o.items.map(i=>{
+     const p=product(i.id)
+     return `<li>${p?'<img src="/assets/pedido/'+p.refs[0]+'.webp" alt="">':''}<div><b>${i.q} × ${esc(i.name)}</b><p>${esc(Object.values(i.selection||{}).join(' · '))}</p>${i.note?'<strong>'+esc(i.note)+'</strong>':''}</div></li>`
+   }).join('')
+   return `<article><div class="row"><b>${esc(o.code)}</b><span class="${o.stage}">${stages[o.stage]}</span></div>
+   <p>${new Date(o.created).toLocaleString('es',{dateStyle:'short',timeStyle:'short'})} · ${methods[o.method]}</p>
+   <h3>${esc(o.name)}</h3>
+   ${page==='reviews'?'':`<ul>${items}</ul><details data-code="${esc(o.code)}" ${open.has(o.code)?'open':''}><summary>Contacto y entrega</summary>${esc(o.phone)}<br>${esc(o.address)}</details>`}
+   ${s?`<div class="rating">Producto ★ ${Number(s.productRating)}/5 · Servicio ★ ${Number(s.serviceRating)}/5<p>${esc(s.comment)}</p></div>`:''}
+   <div class="row"><strong>$${o.amount}</strong>${o.paid&&next[o.stage]&&page!=='reviews'?'<button data-id="'+esc(o.id)+'">'+next[o.stage]+' →</button>':o.paid?'Pagado':'Sin cobrar'}</div></article>`
+ }).join('')||'<div class="empty">Sin resultados en esta vista.</div>'
+}
+async function load(){
+ const current=++revision
+ try{
+   const data=await api('list')
+   if(current!==revision)return
+   rows=data.orders
+   $('gate').hidden=true
+   $('dashboard').hidden=false
+   $('user').textContent=data.email
+   $('notice').textContent=''
+   $('updated').textContent='Actualizado '+new Date().toLocaleTimeString('es')
+   render()
+ }catch(e){
+   if(current===revision)$( $('dashboard').hidden?'error':'notice').textContent='Sin actualizar. '+e.message
+ }
+}
+$('login').onsubmit=async e=>{
+ e.preventDefault()
+ const form=e.target,btn=form.querySelector('button')
+ btn.disabled=true
+ $('error').textContent=''
+ try{
+  await api('login',{login:form.elements.email.value.trim(),secret:form.elements.secret.value.trim()})
+  form.reset()
+  tab('orders')
+  await load()
+ }catch(e){$('error').textContent=e.message}
+ finally{btn.disabled=false}
+}
+$('exit').onclick=async()=>{
+ clear()
+ try{await api('logout')}catch{$('error').textContent='No se pudo confirmar el cierre. Cierra el navegador y borra las cookies del sitio.'}
+}
+$('list').onclick=async e=>{
+ const id=e.target.dataset.id
+ if(!id||busy)return
+ const row=rows.find(o=>o.id===id)
+ if(!row||!next[row.stage])return
+ if(row.stage==='listo'&&!confirm('¿Confirmar la entrega de '+row.code+'?'))return
+ busy=true
+ e.target.disabled=true
+ try{await api('advance',{id,stage:row.stage});await load()}
+ catch(err){$('notice').textContent=err.message;e.target.disabled=false}
+ finally{busy=false}
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>tab(b.dataset.page)
+for(const id of ['method','status','search'])$(id).oninput=render
+$('refresh').onclick=load
+setInterval(()=>{if(!document.hidden&&!$('dashboard').hidden&&!busy)load()},30000)
+addEventListener('pageshow',e=>{if(e.persisted){clear();load()}})
+tab('orders')
+load()

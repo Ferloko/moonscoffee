@@ -12,12 +12,12 @@ const types = {
 }
 
 const routes = new Map()
-for (const path of ['checkout','survey','fleeca/redirect','fleeca/callback','fleeca/status']) {
+for (const path of ['staff','checkout','survey','fleeca/redirect','fleeca/callback','fleeca/status']) {
   routes.set('/api/'+path,await import('../api/'+path+'.js'))
 }
 
 createServer(async (req, res) => {
-  const url = new URL(req.url,'http://localhost')
+  const url = new URL(req.url,'http://'+req.headers.host)
   const route = routes.get(url.pathname)
   if (route) {
     if (!['GET','POST'].includes(req.method) || !route[req.method]) return res.writeHead(405).end()

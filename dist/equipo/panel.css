@@ -1,0 +1,75 @@
+@font-face{font-family:Sans;src:url(/assets/sans.woff2)}
+@font-face{font-family:Script;src:url(/assets/allura.woff2)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f5f3ec;color:#192f26;font:500 16px/1.45 Sans,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit;border:0}
+button{cursor:pointer;background:#126348;color:white;border-radius:40px;padding:.75rem 1.25rem;font-weight:700}
+button:hover{background:#237958}
+button:disabled{opacity:.55}
+input,select{background:white;padding:.85rem 1rem;border:1px solid #dddcd5;border-radius:12px;min-width:0}
+input:focus,select:focus{outline:2px solid #218365}
+.brand{display:flex;align-items:center;gap:.5rem;font-size:1.45rem;font-weight:900;letter-spacing:-.06em}
+.brand img{width:48px;border-radius:50%}
+#gate{display:grid;grid-template-columns:1fr 1fr;min-height:100svh}
+.cover{display:flex;flex-direction:column;justify-content:space-between;padding:7%;color:#fff7e8;background:linear-gradient(#10261c55,#12271e30,#0c211af5),url(/assets/location.webp) center/cover}
+h1,h2,h3,p{margin:0}
+h1{font-size:10vw;letter-spacing:-.08em;line-height:.78;margin:5% 0 12%}
+em{display:block;margin-left:12%;font:400 1em/.6 Script;color:#ffd095;transform:rotate(-7deg)}
+small{font:600 .74rem monospace;letter-spacing:.12em}
+form{margin:auto;width:min(82%,400px);display:grid;gap:1.25rem;padding:3rem 0}
+form input{display:block;width:100%;margin-top:.4rem}
+form button{padding:1rem}
+h2{font-size:clamp(2.1rem,4vw,4.1rem);line-height:1;letter-spacing:-.065em}
+#dashboard{display:grid;grid-template-columns:245px 1fr}
+aside{display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:#103a30;color:#f9f4e6;padding:2rem 1.2rem}
+nav{display:grid;gap:.5rem;margin-top:4rem}
+aside button{background:none;text-align:left;color:inherit}
+nav button[aria-pressed=true]{background:#fff5df;color:#183f30}
+.account{margin-top:auto;font-size:.9rem;overflow-wrap:anywhere;padding:1rem}
+.account button{padding:.75rem 0}
+main{padding:3vw;min-width:0}
+header,.row,.filters{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+header small{color:#7c5835;display:block;margin-bottom:.6rem}
+p,details{font-size:.9rem;color:#5b635f}
+#updated{margin-bottom:.45rem}
+#stats,#list{display:grid;gap:1rem;margin:2rem 0;grid-template-columns:repeat(4,1fr)}
+#stats div,article,.empty{padding:1.4rem;background:#fffefa;border:1px solid #e4e2d9;border-radius:20px}
+#stats div:first-child{background:#145540;color:white}
+#stats div:nth-child(2){background:#eddbb8}
+#stats strong{font-size:2rem;display:block;letter-spacing:-.05em}
+.filters input{flex:1 1 240px}
+#list{grid-template-columns:repeat(auto-fill,minmax(min(100%,325px),1fr));margin:1rem 0}
+article{display:flex;flex-direction:column;gap:.65rem;overflow-wrap:anywhere}
+article h3{font-size:1.5rem;letter-spacing:-.045em}
+.row span{background:#eee8da;padding:.32rem .75rem;border-radius:22px;font-size:.8rem;font-weight:700}
+.row .nuevo{background:#ffe1b0}
+.row .listo,.rating{background:#dcf2df}
+.row .rechazado{background:#ffdace}
+.row .preparando{background:#daeafb}
+.row:last-child{margin-top:auto;border-top:1px dashed #cfcabc;padding-top:1rem}
+.row strong{font-size:1.45rem}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;align-items:center;gap:.7rem;padding:.65rem 0;border-top:1px solid #ece9df}
+li img{width:52px}
+li strong,#error,#notice{color:#9f3912}
+summary{cursor:pointer;padding-bottom:.45rem}
+.rating{padding:.75rem;border-radius:10px;font-size:.9rem}
+@media(max-width:940px){
+ #dashboard{display:block}
+ aside{position:static;height:auto;display:grid;grid-template-columns:1fr auto;padding:1rem}
+ nav{grid-column:1/-1;grid-row:2;display:flex;margin-top:1rem}
+ nav button{padding:.65rem .8rem;font-size:.9rem}
+ .account{padding:0}.account span{display:none}
+ #stats{grid-template-columns:1fr 1fr;margin:1rem 0;gap:.55rem}
+ #stats div{padding:1rem}
+ main{padding:1.25rem}
+}
+@media(max-width:700px){
+ #gate{display:block}
+ .cover{height:32svh;min-height:210px}
+ h1{display:none}
+ .brand{font-size:1.18rem}.brand img{width:36px}
+ .filters select{flex:1;font-size:.88rem;padding:.8rem .4rem}
+}
