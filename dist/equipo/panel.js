@@ -45,6 +45,7 @@ function render(){
  const selected=(page==='orders'?active:page==='reviews'?reviews:rows).filter(o=>
   (!$('status').value||o.stage===$('status').value)&&(!$('method').value||o.method===$('method').value)&&
   [o.name,o.code,o.phone,...o.items.map(i=>i.name)].join(' ').toLowerCase().includes(q))
+ $('count').textContent=selected.length===1?'1 pedido':selected.length+' pedidos'
  if(page==='orders')selected.reverse()
  const open=new Set([...document.querySelectorAll('details[open]')].map(el=>el.dataset.code))
  $('list').innerHTML=selected.map(o=>{
@@ -59,7 +60,7 @@ function render(){
    ${page==='reviews'?'':`<ul>${items}</ul><details data-code="${esc(o.code)}" ${open.has(o.code)?'open':''}><summary>Contacto y entrega</summary>${esc(o.phone)}<br>${esc(o.address)}</details>`}
    ${s?`<div class="rating">Producto ★ ${Number(s.productRating)}/5 · Servicio ★ ${Number(s.serviceRating)}/5<p>${esc(s.comment)}</p></div>`:''}
    <div class="row"><strong>$${o.amount}</strong>${o.paid&&next[o.stage]&&page!=='reviews'?'<button data-id="'+esc(o.id)+'">'+next[o.stage]+' →</button>':o.paid?'Pagado':'Sin cobrar'}</div></article>`
- }).join('')||'<div class="empty">Sin resultados en esta vista.</div>'
+ }).join('')||'<div class="empty"><img src="/assets/moon.png" alt=""><h3>'+(q||$('status').value||$('method').value?'Sin coincidencias':page==='orders'?'Todo al día':page==='reviews'?'Aún no hay encuestas':'Sin pedidos registrados')+'</h3><p>'+(q||$('status').value||$('method').value?'Prueba con otros filtros.':page==='orders'?'Los nuevos pedidos pagados aparecerán aquí.':'Se muestran los últimos 30 días.')+'</p></div>'
 }
 async function load(){
  const current=++revision
@@ -113,3 +114,13 @@ setInterval(()=>{if(!document.hidden&&!$('dashboard').hidden&&!busy)load()},3000
 addEventListener('pageshow',e=>{if(e.persisted){clear();load()}})
 tab('orders')
 load()
+
+function view(mode){
+ $('list').classList.toggle('lines',mode==='lines')
+ for(const id of ['cards','lines'])$(id).setAttribute('aria-pressed',id===mode)
+}
+for(const id of ['cards','lines'])$(id).onclick=()=>{
+ view(id)
+ try{localStorage.setItem('moons.staff.view',id)}catch{}
+}
+try{if(localStorage.getItem('moons.staff.view')==='lines')view('lines')}catch{}
