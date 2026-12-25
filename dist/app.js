@@ -7,12 +7,19 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const drawer=$('#drawer'),panel=$('#panel'),header=$('header'),menu=$('#menu'),mega=$('#mega'),page=document.body.dataset.page
 const motion=matchMedia('(prefers-reduced-motion:reduce)'),params=new URLSearchParams(location.search)
 const key='moon-coffee-1'
+if(page==='pago'){
+ try{
+  const pass=JSON.parse(localStorage.getItem('moon-pass'))
+  const id=params.get('payment_id')
+  if(pass && (id?pass.id===id:pass.pending&&!JSON.parse(localStorage.getItem(key))?.payment))location.replace('/club/')
+ }catch{}
+}
 function read(){
  let saved
  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
  return saved || {cart:[],favs:[],member:false,points:0,last:[]}
 }
-let state=read(),giftId="",redeem=false,toastID
+let state=read(),giftId="",toastID
 function toast(text){
  $('#notice').textContent=text;$('#notice').classList.add('show')
  clearTimeout(toastID);toastID=setTimeout(()=>$('#notice').classList.remove('show'),2200)
@@ -26,33 +33,35 @@ const prizes=[
  {cost:8,title:'Tu bebida favorita',text:'Café caliente, matcha, batido o frappé. Elige una bebida de la carta.',cat:'frappe',pick:[5952],valid:items=>items.some(p=>p.drink)},
  {cost:12,title:'Bebida y postre',text:'Combina una bebida con una porción de la sección de postres.',cat:'postres',pick:[5939,6049],valid:items=>items.some(p=>p.drink)&&items.some(p=>p.cat==='postres')}
 ]
-let tier=4
+let tier=4,card=null
 const stars=n=>n+(n===1?' estrella':' estrellas')
 function clubUpdate(){
- all('.points').forEach(el=>el.textContent=state.points)
- all('.score').forEach(el=>el.textContent=Math.min(12,state.points)+' / 12')
- all('.starMeter i').forEach((el,i)=>el.classList.toggle('inked',state.points>i))
+ const points=card?.points||0
+ all('.points').forEach(el=>el.textContent=points)
+ all('.score').forEach(el=>el.textContent=Math.min(12,points)+' / 12')
+ all('.starMeter i').forEach((el,i)=>el.classList.toggle('inked',points>i))
  if(!$('#join'))return
- $('#join').innerHTML=state.member?'<a class="pill" href="/carta/">Elegir mi bebida</a>':'<button class="pill" id="activate">Unirme al Club</button>'
- const next=prizes.find(p=>state.points<p.cost)
- $('#activity').innerHTML=state.member?'<p class="statusLine">'+stars(state.points)+' disponibles</p><p>'+(next?'A '+stars(next.cost-state.points)+' del próximo premio.':'¡Ya puedes elegir cualquiera de los premios!')+'</p>'+(state.events||[]).map(event=>'<div class="entry"><div>'+new Date(event.time).toLocaleDateString('es',{month:'short',day:'numeric'})+' · '+(event.used?'Canje de '+stars(event.used):'Pedido simulado')+'</div><b>'+(event.diff>0?'+':'')+event.diff+' ★</b></div>').join(''):'<p>Activa tu tarjeta para llevar aquí la cuenta de tus estrellas.</p>'
+ $('#join').innerHTML=card?'<b>'+esc(card.code)+'</b> · <button class="under" id="recoverKey">Guardar clave</button>':'<button class="pill" id="activate">Unirme al Club · $500</button>'
+ if(card)$('#recoverKey').onclick=()=>showKey()
+ const next=prizes.find(p=>points<p.cost)
+ $('#activity').innerHTML=card?'<p class="statusLine">'+stars(points)+' disponibles</p><p>'+(next?'A '+stars(next.cost-points)+' del próximo premio.':'¡Ya puedes elegir cualquiera de los premios!')+'</p>'+(card.events||[]).map(event=>'<div class="entry"><div>'+new Date(event.time).toLocaleDateString('es',{month:'short',day:'numeric'})+' · '+(event.diff<0?'Canje en tienda':'Compra en tienda')+'</div><b>'+(event.diff>0?'+':'')+event.diff+' ★</b></div>').join(''):'<p>Activa tu tarjeta para llevar aquí la cuenta de tus estrellas.</p>'
  $('#history').innerHTML=state.last.length?state.last.map(r=>row(r,false)).join('')+'<button class="under" id="repeat">Volver a pedir</button>':'<p>Aquí verás tu última selección.</p>'+link('/carta/','Explorar la carta')
  const prize=prizes.find(o=>o.cost===tier)
  all('[data-tier]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.tier===tier))
- const remaining=tier-state.points
- $('#rewardView').innerHTML='<div class="treat">'+prize.pick.map(n=>'<img src="/assets/treat-'+n+'.png" alt="">').join('')+'</div><div><p class="micro">'+(state.member?(remaining>0?(remaining===1?'Falta ':'Faltan ')+stars(remaining):'Premio disponible'):'Canje por '+stars(tier))+'</p><h3>'+prize.title+'</h3><p>'+prize.text+'</p><button class="pill" id="pickReward">'+(!state.member?'Activar mi tarjeta':remaining>0?'Ver la carta':'Preparar canje')+'</button></div>'
+ const remaining=tier-points
+ $('#rewardView').innerHTML='<div class="treat">'+prize.pick.map(n=>'<img src="/assets/treat-'+n+'.png" alt="">').join('')+'</div><div><p class="micro">'+(card?(remaining>0?(remaining===1?'Falta ':'Faltan ')+stars(remaining):'Premio disponible'):'Canje por '+stars(tier))+'</p><h3>'+prize.title+'</h3><p>'+prize.text+'</p><button class="pill" id="pickReward">'+(!card?'Activar mi tarjeta':remaining>0?'Ver la carta':'Mostrar tarjeta')+'</button></div>'
  $('#pickReward').onclick=()=>{
-  if(!state.member){activate();return}
+  if(!card){activate();return}
   if(remaining>0){location.href='/carta/';return}
-  const items=state.cart.map(r=>product(r.id))
-  for(let id of prize.pick){
-    const p=byRef(id)
-    if(!items.some(i=>p.drink?i.drink:i.cat===p.cat))add({id:p.id,note:'',q:1})
-  }
-  redeem=prize.cost;save();basket()
+  $('#join').scrollIntoView({block:'center'})
  }
 }
-function activate(){state.member=true;save();toast('Tu tarjeta de Moon’s Club está activa')}
+let openClub=()=>{},showKey=()=>{}
+function activate(){openClub()}
+if($('#join')||$('.points'))import('./club.js').then(({init})=>init({
+ setCard:value=>{card=value;clubUpdate()},
+ bind:(open,key)=>{openClub=open;showKey=key}
+}))
 all('[data-tier]').forEach(b=>b.onclick=()=>{tier=+b.dataset.tier;clubUpdate()})
 
 function update(){
@@ -100,16 +109,14 @@ function totals(){
    total+=r.q
    if(product(r.id).drink)drinks+=r.q
  }
- const can=prizes.filter(p=>state.member&&state.points>=p.cost&&p.valid(state.cart.map(r=>product(r.id))))
- if(!can.some(p=>p.cost===redeem))redeem=0
- const available=drinks-(redeem>=8?1:0)
+ const available=drinks
  const gifts=available>0?(state.gifts||[]).filter(g=>g.left>0):[]
  const gift=gifts.find(g=>g.id===giftId)
  if(!gift)giftId=""
- return {total,drinks,can,gifts,gift,applied:gift?Math.min(available,gift.left):0}
+ return {total,drinks,gifts,gift,applied:gift?Math.min(available,gift.left):0}
 }
 function basket(){
- nav(false);const {total,can,gifts,gift,applied}=totals()
+ nav(false);const {total,gifts,gift,applied}=totals()
  $('#drawerTitle').textContent='Carrito'
  if(!state.cart.length)panel.innerHTML='<p>Tu bolsa está vacía. Elige algo de la carta para empezar.</p><a href="/carta/" class="primary">Explorar la carta</a>'
  else panel.innerHTML=state.cart.map((r,i)=>row(r,true,i)).join('')+`
@@ -117,11 +124,9 @@ function basket(){
  <a class="primary" href="/carrito/">Ir al carrito · ${total}</a>
  <a class="under" href="/carta/">Seguir eligiendo</a>
  <p class="micro">Portola Drive · Rockford Hills<br>Horario variable · 15:00 — 23:00</p>
- <details ${gift||redeem?'open':''}><summary>Copiar lista o simular con el Club +</summary>
- ${can.length?'<label>Premio de Moon’s Club · '+stars(state.points)+'<select id="redeem"><option value="0">Guardar mis estrellas</option>'+can.map(p=>'<option value="'+p.cost+'" '+(redeem===p.cost?'selected':'')+'>'+p.title+' · '+p.cost+' ★</option>').join('')+'</select></label>':''}
+ <details ${gift?'open':''}><summary>Copiar lista o simular pedido +</summary>
  ${gifts.length?'<label>Gift Card · Simulación<select id="applyGift"><option value="">Sin tarjeta</option>'+gifts.map(g=>'<option value="'+esc(g.id)+'" '+(g===gift?'selected':'')+'>Para '+esc(g.to)+' · '+g.left+' de '+g.qty+'</option>').join('')+'</select></label>':''}
  ${gift?'<p>Usarás '+beverages(applied)+' de tu tarjeta. Quedarán '+beverages(gift.left-applied)+'.</p>':''}
- ${state.member?'<p class="earn">Este pedido suma '+stars(totals().drinks-(redeem>=8?1:0))+(redeem?' y usa '+stars(redeem):'')+'.</p>':''}
   <div class="row">Unidades <b>${total}</b></div><button id="copy" class="primary">Copiar mi lista</button><button id="confirm" class="under">Simular pedido</button><p class="note">La simulación no envía pedidos ni genera cobros. Los premios y las tarjetas de prueba no descuentan saldo en Fleeca.</p></details>`
  if(state.payment?.finished==='paid')panel.insertAdjacentHTML('beforeend',link('/pago/',state.payment.surveyed?'Ver mi último pedido':'Ver y valorar mi último pedido'))
  if(!drawer.open){drawer.showModal();drawer.scrollTop=0}
@@ -150,15 +155,9 @@ async function confirm(){
    }catch(err){btn.disabled=false;toast(err.message);return}
  }else if(gift)gift.left-=applied
  giftId=""
- const used=redeem||0
- if(state.member){
-   const diff=drinks-used-(used>=8?1:0)
-   state.points+=diff
-   state.events=[{time:Date.now(),diff,used},...(state.events||[])].slice(0,6)
- }
- state.last=state.cart;state.cart=[];redeem=false;save()
+ state.last=state.cart;state.cart=[];save()
  $('#drawerTitle').textContent='Pedido simulado'
- panel.innerHTML='<p>Moon’s Coffee · Portola Drive</p>'+state.last.map(r=>row(r,false)).join('')+'<p>No se ha realizado ningún cobro ni enviado el pedido al local.</p>'+(gift?'<p>Gift Card para '+esc(gift.to)+' · Saldo simulado de '+beverages(gift.left)+'.</p>':'')+(state.member?'<p>'+(used?'Canjeaste '+stars(used)+'. ':'')+'Tu saldo en Moon’s Club es de '+stars(state.points)+'.</p>'+link('/club/','Ver mis estrellas'):'')+'<button class="primary" data-finish>Listo</button>'
+ panel.innerHTML='<p>Moon’s Coffee · Portola Drive</p>'+state.last.map(r=>row(r,false)).join('')+'<p>No se ha realizado ningún cobro ni enviado el pedido al local.</p>'+(gift?'<p>Gift Card para '+esc(gift.to)+' · Saldo simulado de '+beverages(gift.left)+'.</p>':'')+'<button class="primary" data-finish>Listo</button>'
  drawer.scrollTop=0;panel.querySelector('button').focus()
 }
 $('#bagBtn').onclick=basket
@@ -166,7 +165,6 @@ $('#close').onclick=()=>drawer.close()
 drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()}
 panel.onchange=e=>{
  if(e.target.id==="applyGift"){giftId=e.target.value;basket();$("#applyGift").focus()}
- if(e.target.id==='redeem'){redeem=+e.target.value;basket();$('#redeem').focus()}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
@@ -190,7 +188,7 @@ document.addEventListener('click',e=>{
  if(b.id==='repeat'){state.last.forEach(add);save();basket()}
  if(b.id==='clear'){
    if(!b.dataset.ready){b.dataset.ready=1;b.textContent='Confirmar borrado';return}
-   try{localStorage.removeItem(key)}catch{}
+   try{localStorage.removeItem(key);localStorage.removeItem('moon-pass')}catch{}
    refresh();b.textContent='Borrar mis datos';delete b.dataset.ready;toast('Se han borrado tus datos locales')
  }
 })

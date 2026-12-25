@@ -3,7 +3,7 @@ import {createHash, createHmac, timingSafeEqual} from 'node:crypto'
 import {product} from '../dist/data.js'
 import {price,breakdown,defaults,describe,money} from '../dist/prices.js'
 import {check, uuid, parse} from './http.js'
-import {durable, storageIssue, read, put, reserve, release} from './ledger.js'
+import {member,enroll,durable, storageIssue, read, put, reserve, release} from './ledger.js'
 
 const env = process.env
 const key = env.FLEECA_API_KEY?.trim()
@@ -58,7 +58,14 @@ function receipt(id,amount) {
 
 export async function start(input) {
   enabled()
-  const order = quote(input)
+  const club=input?.method==='club'
+  let order
+  if(club){
+    check(live && durable,'El Club requiere Fleeca en producción.',503)
+    const phone=field(input.phone,3,22)
+    check(/^[0-9 +()-]+$/.test(phone)&&/\d{3}/.test(phone),'Revisa el teléfono del personaje.')
+    order={method:'club',amount:500,name:field(input.name,2,65),phone,items:[]}
+  }else order=quote(input)
   const {attempt} = input
   check(uuid(attempt))
   check(input.amount === order.amount && input.live === live,'Ha cambiado el importe o el modo de pago. Recarga la página.',409)
@@ -69,12 +76,13 @@ export async function start(input) {
     check(prior?.digest === digest && prior?.result,'Hay un pago en curso. Espera unos segundos y vuelve a intentarlo.',409)
     return prior.result
   }
-  const code = 'MC-'+attempt.slice(0,8).toUpperCase()
-  const payment = await bank('payment',{amount:order.amount,mode,description:'Moon’s Coffee · '+code})
+  let code = 'MC-'+attempt.slice(0,8).toUpperCase()
+  const payment = await bank('payment',{amount:order.amount,mode,description:club?"Unirme al club Moon's":'Moon’s Coffee · '+code})
   const id = payment.payment_id
   const url = new URL(payment.payment_link || payment.payment_url)
   check(uuid(id) && [base,'https://fleeca.gta.world'].includes(url.origin) && !url.username && !url.password,
     'Fleeca devolvió un enlace de pago no válido.',502)
+  if(club)code="CL-"+id.replaceAll("-","").slice(0,12).toUpperCase()
   const result = {id, code, url:url.href, amount:order.amount, receipt:receipt(id,order.amount)}
   if (durable) {
     check(await reserve('order:'+id,{...order,code,id,mode,created:new Date().toISOString()}),'Pago duplicado.',409)
@@ -104,6 +112,7 @@ async function notify(order) {
 }
 
 async function dispatch(order, isCallback) {
+  if(order.method==='club')return enroll(order)
   try { await notify(order) }
   catch {
     // Un fallo de correo no convierte un pago confirmado en uno pendiente.
@@ -138,7 +147,7 @@ async function receiptOrder(input) {
 
 export async function submitSurvey(input) {
   const {id,order} = await receiptOrder(input)
-  check(live && order && await read('paid:'+id),'Solo puedes valorar un pedido confirmado.',403)
+  check(live && order && order.method!=="club" && await read('paid:'+id),'Solo puedes valorar un pedido confirmado.',403)
   const {productRating,serviceRating,comment=''}=input
   check([productRating,serviceRating].every(n=>Number.isInteger(n) && n>=1 && n<=5),
     'Puntúa el producto y el servicio del 1 al 5.')
@@ -181,4 +190,20 @@ export async function callback(request) {
   const remote = data.amount == null || data.mode == null || !data.status ? await bank('payments/'+id) : data
   await verified(id,order.amount,remote,order,true)
   return {ok:true}
+}
+
+export async function clubStatus(input){
+  enabled()
+  const {id,receipt:proof}=input||{}
+  check(live && uuid(id) && valid('moons:receipt:1:'+id+':500',proof),'Clave de tarjeta inválida.',403)
+  let card=await member(id)
+  if(!card){
+    const order=await read('order:'+id)
+    check(order?.method==='club','No encontramos la tarjeta.',404)
+    const result=await status({id,amount:500,receipt:proof})
+    if(result.state!=='paid')return {state:result.state}
+    card=await member(id)
+  }
+  check(card,'No se pudo consultar la tarjeta.',503)
+  return {state:'paid',code:card.code,points:card.points,events:card.events.map(({time,diff})=>({time,diff}))}
 }

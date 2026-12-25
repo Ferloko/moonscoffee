@@ -106,3 +106,39 @@ test('banco y Redis simulados, reintentos, notificación única y rechazo',async
   assert.equal((await (await call(status,second)).json()).state,'failed')
   assert.equal(emails,1)
 })
+
+test('Club · importe fijo, alta solo con pago confirmado y saldo independiente del pedido',async t=>{
+  const {POST:club}=await import('../api/club.js')
+  const kv=new Map(),id=randomUUID()
+  const input={method:'club',name:'Prueba Club',phone:'5551234',amount:500,live:true,attempt:randomUUID()}
+  let activations=0
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(url==='https://kv.invalid'){
+      const [cmd,k,v,...args]=JSON.parse(opts.body)
+      let result=null
+      if(cmd==='SET'&&!(args.includes('NX')&&kv.has(k))){kv.set(k,v);result='OK'}
+      if(cmd==='GET')result=kv.get(k)??null
+      if(cmd==='HSETNX'&&!kv.has(k+v)){kv.set(k+v,args[0]);activations++;result=1}
+      if(cmd==='HGET')result=kv.get(k+v)??null
+      return Response.json({result})
+    }
+    if(url.endsWith('/payment')){
+      assert.deepEqual(JSON.parse(opts.body),{amount:500,mode:1,description:"Unirme al club Moon's"})
+      return Response.json({payment_id:id,payment_link:'https://fleeca.gta.world/'+id})
+    }
+    assert(url.endsWith('/payments/'+id))
+    return Response.json({mode:1,amount:500,status:'pending'})
+  })
+  assert.equal((await call(start,{...input,amount:1})).status,409)
+  const pass=await (await call(start,input)).json()
+  assert.equal(pass.id,id)
+  assert.equal((await (await call(club,pass)).json()).state,'pending')
+  const event={payment_id:id,mode:1,amount:500,status:'payment_successful'}
+  assert.equal((await call(callback,event,'fake')).status,401)
+  assert.equal(activations,0)
+  for(let i=0;i<2;i++)assert.equal((await call(callback,event,sign(event))).status,200)
+  assert.equal(activations,1)
+  kv.delete('moons:live:order:'+id)
+  assert.equal((await call(club,{...pass,receipt:'bad'})).status,403)
+  assert.deepEqual(await (await call(club,pass)).json(),{state:'paid',code:pass.code,points:0,events:[]})
+})

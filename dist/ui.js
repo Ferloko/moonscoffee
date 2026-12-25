@@ -30,7 +30,7 @@ export const questions=[
  ['¿Dónde está Moon’s Coffee?','Estamos en Portola Drive, Rockford Hills. El horario es variable dentro de la franja de 15:00 a 23:00.'],
  ['¿Dónde consulto ingredientes y alérgenos?','Las imágenes y descripciones son orientativas. Si tienes alergias o necesitas adaptar una bebida, pregunta en barra antes de pedir.'],
  ['¿Dónde veo los precios?','Los precios son dólares de GTA World. El carrito desglosa el impuesto del 8,75 %, la entrega a domicilio y el redondeo al dólar más cercano para Fleeca.'],
- ['¿Cómo funciona el club?','Activa tu tarjeta y suma una estrella por bebida en los pedidos simulados. Canjea 4 por una pieza de panadería, 8 por una bebida o 12 por una bebida y un postre. Los premios solo funcionan en esta demostración.'],
- ['¿Dónde se guarda mi selección?','Tus favoritos, la bolsa, los códigos de las tarjetas, las estrellas y el último pedido simulado se guardan en este navegador. Puedes borrar los datos locales desde Ayuda. Las invitaciones guardadas en Supabase se conservan. Guarda antes sus códigos privados.']
+ ['¿Cómo funciona el club?','Activa tu tarjeta con un pago único de $500 en Fleeca y suma una estrella por bebida comprada en tienda. Canjea 4 por una pieza de panadería, 8 por una bebida o 12 por una bebida y un postre.'],
+ ['¿Dónde se guarda mi selección?','Tus favoritos, la bolsa, los códigos de las tarjetas, la clave del Club y el último pedido simulado se guardan en este navegador. Puedes borrar los datos locales desde Ayuda. Las invitaciones guardadas en Supabase se conservan. Las estrellas se guardan en el servidor. Guarda los códigos privados y la clave de recuperación antes de borrar tus datos.']
 ]
 export const faq=rows=>rows.map(([q,a])=>`<details><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')

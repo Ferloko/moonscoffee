@@ -1,6 +1,6 @@
 /* Moon's Club and digital invitations */
 :root{--night:#0e1e35;--gold:#ffd68a;--pink:#ffdfcf;--cherry:#65211f}
-:is(.how,.ledger,.designer,.editor,.wallet,#premios,.compact){padding-inline:max(6vw,(100vw - 1490px)/2);scroll-margin-top:var(--head)}
+:is(.how,.ledger,.designer,.editor,.wallet,#premios){padding-inline:max(6vw,(100vw - 1490px)/2);scroll-margin-top:var(--head)}
 :is(.how,.ledger,.designer,.editor,.wallet,#premios,.compact,#giftReady) h2{font-size:clamp(2.1rem,3.55vw,4.5rem);letter-spacing:-.05em;line-height:1.04}
 .loyalHero,.giftHero{display:grid;grid-template-columns:47% 53%;align-items:center;padding:0 max(6vw,(100vw - 1490px)/2);min-height:clamp(570px,45vw,820px)}
 .loyalHero{background:radial-gradient(ellipse at 80% 50%,#304977 0%,#142744 43%,#0d1b32 80%);color:#fff8e9}
@@ -59,7 +59,7 @@
 .ledger #history{margin-bottom:0}
 .statusLine{color:#254065;font-size:1.45rem;font-weight:700}
 .entry{padding:1rem 0;border-top:1px solid #19151242;display:flex;justify-content:space-between}
-.compact{min-height:0;max-width:1300px;padding-inline:6vw}
+.steps.compact{min-height:0;max-width:1300px;padding-inline:min(6vw,80px)}
 .mini{min-height:0}
 .mini .loyalCopy h2{font-size:clamp(3.1rem,5.4vw,7rem)}
 .giftHero{background:radial-gradient(ellipse at 70% 40%,#fff0c4,transparent 60%),var(--pink);color:var(--cherry)}
@@ -180,3 +180,14 @@
 #giftCode{display:block;font:var(--mono);font-size:clamp(.62rem,2.7vw,.9rem);width:100%;padding:.9rem .2rem;text-align:center;margin:1rem auto}
 #recoverGift .pill{background:var(--cherry);color:white}
 #giftStatus,#recoverStatus{font-size:.95rem}
+#enroll form,#enroll label{display:grid;gap:1rem}
+#enroll label{gap:.4rem;font-weight:650}
+#enroll input{min-width:0;width:100%;padding:.9rem;border:1px solid #bbb5aa;border-radius:10px;font:inherit;background:white}
+#enroll details,#enroll p{margin:1rem 0;line-height:1.5}
+#enroll summary,#clubInfo button{text-decoration:underline;cursor:pointer}
+#enroll .payButton{border-radius:40px;padding:1rem;background:var(--night);color:white;font-weight:700}
+#enroll output{color:#923214}
+#clubInfo{margin-top:1rem;max-width:38ch}
+#clubInfo button{margin-right:1em;color:var(--gold)}
+#join{max-width:100%}
+#join[hidden]{display:none}

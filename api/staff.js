@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto'
-import {listOrders,advance,durable} from '../server/ledger.js'
+import {adjust,roster,listOrders,advance,durable} from '../server/ledger.js'
 import {check,uuid,parse,endpoint} from '../server/http.js'
 
 const cookie='__Host-moons-staff'
@@ -18,7 +18,7 @@ export async function POST(request){
   const response=await endpoint(async req=>{
     check(process.env.VERCEL_ENV!=='preview' && process.env.FLEECA_MODE?.trim()==='1' && durable,'Panel no disponible.',503)
     check(req.headers.get('origin')===new URL(req.url).origin,'Solicitud no permitida.',403)
-    const {action,login,secret,id,stage}=parse(await req.text())||{}
+    const {action,login,secret,id,stage,diff,operation}=parse(await req.text())||{}
     const token=req.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith(cookie+'='))?.slice(cookie.length+1)
     const set=(value,age)=>{setCookie=cookie+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
     if(action==='logout'){
@@ -36,6 +36,12 @@ export async function POST(request){
     }
     const email=uuid(token)&&await auth({action:'check',token})
     check(email,denied,401)
+    if(action==='members')return {email,members:await roster()}
+    if(action==='stars'){
+      check(uuid(id)&&uuid(operation)&&Number.isInteger(diff)&&((diff>0&&diff<=50)||[-4,-8,-12].includes(diff)))
+      check(await adjust(id,diff,email,operation),'Saldo insuficiente o tarjeta no encontrada.',409)
+      return {ok:true}
+    }
     if(action==='list')return {email,orders:await listOrders()}
     const next={nuevo:'preparando',preparando:'listo',listo:'entregado'}
     check(action==='advance' && uuid(id) && typeof stage==='string' && Object.hasOwn(next,stage))

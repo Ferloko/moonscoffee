@@ -75,7 +75,7 @@ export async function listOrders(){
     const data=await send(['MGET',...keys])
     for(let j=0;j<data.length;j+=fields.length){
       const [row,paid,failed,stage,survey]=data.slice(j,j+fields.length).map(v=>JSON.parse(v))
-      if(!row || row.mode!==1) continue
+      if(!row || row.method==="club" || row.mode!==1) continue
       orders.push({...row,paid,survey,stage:paid?stage?.value||'nuevo':failed?'rechazado':'pendiente'})
     }
   }
@@ -92,4 +92,32 @@ export async function advance(id,previous,value,by){
     return 1`
   return send(['EVAL',script,3,prefix+'paid:'+id,prefix+'order:'+id,prefix+'stage:'+id,
     previous,JSON.stringify({value,by,time:new Date().toISOString()})])
+}
+
+// El registro del Club no caduca con el historial de pedidos.
+const members=prefix+'club:members'
+export async function enroll({id,name,phone,code}){
+  await send(['HSETNX',members,id,JSON.stringify({id,name,phone,code,joined:new Date().toISOString(),points:0,events:[]})])
+}
+export async function member(id){
+  return JSON.parse(await send(['HGET',members,id]))
+}
+export async function roster(){
+  return (await send(['HVALS',members])).map(s=>JSON.parse(s)).sort((a,b)=>b.joined.localeCompare(a.joined))
+}
+export async function adjust(id,diff,by,operation){
+  // Reintentos y canjes simultáneos no deben duplicar un movimiento.
+  const script=`local raw=redis.call('hget',KEYS[1],ARGV[1])
+    if not raw then return 0 end
+    if redis.call('hexists',KEYS[2],ARGV[2])==1 then return 1 end
+    local m=cjson.decode(raw)
+    local e=cjson.decode(ARGV[3])
+    m.points=m.points+e.diff
+    if m.points<0 then return 0 end
+    table.insert(m.events,1,e)
+    if #m.events>10 then table.remove(m.events) end
+    redis.call('hset',KEYS[1],ARGV[1],cjson.encode(m))
+    redis.call('hset',KEYS[2],ARGV[2],ARGV[3])
+    return 1`
+  return send(['EVAL',script,2,members,prefix+'club:events:'+id,id,operation,JSON.stringify({by,time:Date.now(),diff})])
 }
